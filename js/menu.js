@@ -107,35 +107,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
             html += `
                 <div class="col ${htmlClass}">
-                    <div class="card h-100">
-                        <!-- Image placeholder -->
-                        <div class="card-img-wrapper position-relative">
-                            <img src="${item.imageUrl || 'https://via.placeholder.com/300x200/cccccc/666666?text=No+Image'}"
-                                 class="card-img-top" alt="${item.foodName}">
-                            <%-- Availability badge --%>
+                    <div class="card card-premium h-100">
+                        <div class="cinematic-card-img position-relative" style="background-image: url('${item.imageUrl || 'https://via.placeholder.com/300x200/cccccc/666666?text=No+Image'}')">
                             ${!isAvailable ? '<div class="position-absolute top-0 start-0 m-2 bg-danger text-white rounded-pill px-2 py-1 small">Unavailable</div>' : ''}
                         </div>
 
-                        <div class="card-body p-3">
-                            <h5 class="card-title text-truncate" style="max-height: 3.2rem;">
-                                ${item.foodName}
-                            </h5>
-                            <p class="card-text small text-truncate" style="max-height: 3.2rem;">
-                                ${item.description || 'No description available'}
-                            </p>
-                            <div class="d-flex justify-content-between align-items-baseline">
-                                <span class="price">₹${item.price.toFixed(2)}</span>
-                                <span class="prep-time">${item.preparationTime} min</span>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <h5 class="cinematic-card-title">${item.foodName}</h5>
+                            <p class="card-text text-muted small mb-3 flex-grow-1">${item.description || 'No description available'}</p>
+                            <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                <span class="cinematic-card-price">₹${item.price.toFixed(2)}</span>
+                                <span class="text-muted small">${item.preparationTime} min</span>
                             </div>
-                            <%-- Availability status --%>
-                            ${!isAvailable ? '<small class="text-muted">Currently unavailable</small>' : ''}
-                            <%-- Add to Cart button --%>
-                            <button class="btn btn-primary w-100 add-to-cart-btn"
+                            <button class="btn btn-cinematic-primary w-100 add-to-cart-btn"
                                     data-food-id="${item.foodId}"
                                     data-food-name="${item.foodName}"
                                     data-food-price="${item.price}"
-                                    ${!isAvailable ? 'disabled' : ''}
-                                    title="${!isAvailable ? 'Item is currently unavailable' : 'Add to cart'}">
+                                    ${!isAvailable ? 'disabled' : ''}>
                                 <i class="bi bi-cart-plus me-1"></i> Add to Cart
                             </button>
                         </div>

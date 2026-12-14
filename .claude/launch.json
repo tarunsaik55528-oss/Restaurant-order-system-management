@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ROMS",
+      "runtimeExecutable": "mvn",
+      "runtimeArgs": ["tomcat7:run"],
+      "port": 8080
+    }
+  ]
+}

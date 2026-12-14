@@ -53,10 +53,6 @@ public class DemoUserService {
                 String content = new String(Files.readAllBytes(demoFile.toPath()));
                 // Simple JSON parsing without Jackson - manual approach
                 // Expect: {"users":[{"name":"Nitesh","username":"nitesh","email":"nitesh@demo.local","password":"Nitesh@123","role":"CUSTOMER"},...]}
-                List<User> users = (List<User>) java.beans.XMLDecoder.class.cast(
-                        // Use a simple approach: parse manually or use default Java serialization
-                );
-                // Since we can't use Jackson or XMLDecoder easily, use a minimal manual parser
                 return parseDemoUsersSimple(content);
             }
         } catch (Exception e) {
