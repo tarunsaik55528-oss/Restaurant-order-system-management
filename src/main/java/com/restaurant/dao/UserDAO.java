@@ -72,7 +72,7 @@ public class UserDAO {
      * Demonstrates: Method with SELECT and PreparedStatement
      */
     public User findByEmail(String email) {
-        String sql = "SELECT user_id, name, email, password_hash, role, is_active "
+        String sql = "SELECT user_id, name, email, password_hash, role, is_active, phone, address "
                 + "FROM users WHERE email = ?";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
@@ -80,8 +80,7 @@ public class UserDAO {
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    User user = extractUserFromRs(rs);
-                    return user;
+                    return extractUserFromRs(rs);
                 }
             }
         } catch (SQLException e) {
@@ -95,7 +94,7 @@ public class UserDAO {
      * Demonstrates: Method with SELECT and PreparedStatement
      */
     public User findById(int userId) {
-        String sql = "SELECT user_id, name, email, password_hash, role, is_active "
+        String sql = "SELECT user_id, name, email, password_hash, role, is_active, phone, address "
                 + "FROM users WHERE user_id = ?";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
@@ -103,8 +102,7 @@ public class UserDAO {
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    User user = extractUserFromRs(rs);
-                    return user;
+                    return extractUserFromRs(rs);
                 }
             }
         } catch (SQLException e) {
@@ -126,13 +124,10 @@ public class UserDAO {
      * Authenticate user by email and password.
      * Demonstrates: Method with SELECT, password verification, and user lookup.
      */
-    public Customer login(String email, String password) {
+    public User login(String email, String password) {
         User user = findByEmail(email);
         if (user != null && com.restaurant.util.PasswordUtil.verifyPassword(password, user.getPasswordHash())) {
-            // Cast to Customer if the role is CUSTOMER
-            if (user instanceof Customer) {
-                return (Customer) user;
-            }
+            return user;
         }
         return null;
     }
@@ -168,6 +163,8 @@ public class UserDAO {
         user.setPasswordHash(rs.getString("password_hash"));
         user.setRole(rs.getString("role"));
         user.setActive(rs.getBoolean("is_active"));
+        user.setPhone(rs.getString("phone"));
+        user.setAddress(rs.getString("address"));
         return user;
     }
 

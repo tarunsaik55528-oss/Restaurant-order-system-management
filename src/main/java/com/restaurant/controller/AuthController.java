@@ -95,16 +95,16 @@ public class AuthController extends HttpServlet {
         }
 
         // Authenticate user
-        Customer customer = userDAO.login(email, password);
+        User user = userDAO.login(email, password);
 
-        if (customer != null) {
+        if (user != null) {
             // Login successful - create session
             HttpSession session = request.getSession(true);
-            session.setAttribute("loggedInUser", customer);
+            session.setAttribute("loggedInUser", user);
 
-            // Set role based on customer's role
+            // Set role based on user's role
             AuthenticationFilter.UserRole userRole;
-            switch (customer.getRole()) {
+            switch (user.getRole()) {
                 case "ADMIN":
                     userRole = AuthenticationFilter.UserRole.ADMIN;
                     break;
@@ -131,7 +131,7 @@ public class AuthController extends HttpServlet {
             }
 
             // Return JSON with redirect info for AJAX client
-            out.print("{\"success\":true,\"message\":\"Login successful\",\"redirectUrl\":\"" + redirectUrl + "\",\"role\":\"" + customer.getRole() + "\",\"userId\":" + customer.getUserId() + "}");
+            out.print("{\"success\":true,\"message\":\"Login successful\",\"redirectUrl\":\"" + redirectUrl + "\",\"role\":\"" + user.getRole() + "\",\"userId\":" + user.getUserId() + "}");
             out.flush();
         } else {
             // Login failed
