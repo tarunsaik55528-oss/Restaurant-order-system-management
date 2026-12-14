@@ -99,10 +99,9 @@ function updateOrderSummary(items) {
  * @returns {boolean} true if authenticated, false otherwise
  */
 function isUserAuthenticated() {
-    // Check if session has userId - this is set by the login/auth filter
-    // We check via a simple fetch to verify auth status, or check window.authenticated
-    // The simplest approach: check if we have user info from a previous auth check
-    return window.isAuthenticated === true;
+    // Check if the session has a loggedInUser attribute set by the auth filter
+    // This is set during successful login/register via the AuthenticationFilter
+    return window.loggedInUser === true;
 }
 
 /**
@@ -120,8 +119,7 @@ function initCheckoutForm() {
         // Check if user is authenticated before allowing checkout submission
         if (!isUserAuthenticated()) {
             // User is not logged in - redirect to login with return URL
-            const contextPath = '/';
-            window.location.href = contextPath + 'login.html?redirect=checkout.html';
+            window.location.href = '/login.html?redirect=checkout.html';
             return;
         }
 
@@ -310,85 +308,4 @@ function showOrderConfirmation(orderData) {
 
     // Show success toast
     showToast('Order placed successfully!', 'success');
-}
-
-/**
- * Initialize toast notification system
- */
-function initToastNotifications() {
-    // Create toast container if it doesn't exist
-    if (!document.getElementById('toastContainer')) {
-        const container = document.createElement('div');
-        container.id = 'toastContainer';
-        container.className = 'toast-container position-fixed bottom-0 end-0 p-3 z-index-1090';
-        container.style.cssText = 'z-index: 1090;';
-        container.innerHTML = `
-            <div id="liveToast" class="toast" role="alert" aria-live="polite" aria-atomic="true">
-                <div class="toast-header">
-                    <i class="fa fa-${'success'} me-2"></i>
-                    <strong class="me-2">Success</strong>
-                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
-                <div class="toast-body">
-                    Success message
-                </div>
-            </div>
-        `;
-        document.body.appendChild(container);
-    }
-}
-
-/**
- * Show a toast notification
- * @param {string} message - The message to display
- * @param {string} type - 'success' or 'error'
- */
-function showToast(message, type = 'success') {
-    const toastContainer = document.getElementById('toastContainer');
-    if (!toastContainer) {
-        // Fallback: simple alert
-        alert(message);
-        return;
-    }
-
-    const liveToast = document.getElementById('liveToast');
-    if (!liveToast) return;
-
-    // Set message and type
-    const toastBody = liveToast.querySelector('.toast-body');
-    if (toastBody) toastBody.textContent = message;
-
-    // Update icons based on type
-    const iconEl = liveToast.querySelector('i.fa');
-    if (iconEl) {
-        iconEl.className = `fa fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}`;
-    }
-
-    // Update header background/colors
-    const header = liveToast.querySelector('.toast-header');
-    if (header) {
-        header.style.background = type === 'success' ? '#d4edda' : '#f8d7da';
-        header.style.color = type === 'success' ? '#155724' : '#721c24';
-    }
-
-    // Show the toast
-    const toast = new bootstrap.Toast(liveToast);
-    toast.show();
-}
-
-/**
- * Show empty cart message when no items in cart
- */
-function showEmptyCartMessage() {
-    const orderSummary = document.getElementById('orderSummary');
-    if (orderSummary) {
-        orderSummary.innerHTML = `
-            <div class="text-center py-5">
-                <i class="fa fa-shopping-basket text-muted mb-3" style="font-size: 48px;"></i>
-                <h4>Your cart is empty</h4>
-                <p class="text-muted">Add items from the menu to your cart first</p>
-                <a href="menu.html" class="btn btn-primary mt-3">View Menu</a>
-            </div>
-        `;
-    }
 }
