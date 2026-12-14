@@ -7,12 +7,14 @@ import com.restaurant.util.DatabaseConnection;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.sql.SQLException;
 
 /**
  * Authentication Controller handling login, logout, and registration.
  * Demonstrates: Controller pattern, methods with business logic,
  * shows PreparedStatement usage, role-based access.
+ * AJAX endpoints return JSON; direct browser navigation uses redirects.
  */
 public class AuthController extends HttpServlet {
 
@@ -29,6 +31,7 @@ public class AuthController extends HttpServlet {
 
         String action = request.getParameter("action");
         String contextPath = request.getContextPath();
+        response.setContentType("application/json;charset=UTF-8");
 
         try {
             if (action == null) {
@@ -46,11 +49,15 @@ public class AuthController extends HttpServlet {
                     logout(request, response);
                     break;
                 default:
-                    response.sendRedirect(contextPath + "/login.html?error=invalid_action");
+                    PrintWriter out = response.getWriter();
+                    out.print("{\"success\":false,\"message\":\"Invalid action\"}");
+                    out.flush();
             }
         } catch (SQLException e) {
             e.printStackTrace();
-            response.sendRedirect(contextPath + "/login.html?error=database_error");
+            PrintWriter out = response.getWriter();
+            out.print("{\"success\":false,\"message\":\"Database error\"}");
+            out.flush();
         }
     }
 
@@ -58,6 +65,7 @@ public class AuthController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String action = request.getParameter("action");
+        String contextPath = request.getContextPath();
 
         if (action == null || action.equals("login")) {
             // Show login page
@@ -71,25 +79,18 @@ public class AuthController extends HttpServlet {
         }
     }
 
-    /**
-     * Handle user login.
-     * Demonstrates: Method with authentication logic, PreparedStatement,
-     * password verification, session management.
-     */
     private void login(HttpServletRequest request, HttpServletResponse response)
             throws SQLException, IOException {
 
         String email = request.getParameter("email");
         String password = request.getParameter("password");
 
-        if (email == null || email.isEmpty() || password == null || password.isEmpty()) {
-            response.sendRedirect(request.getContextPath() + "/login.html?error=empty_fields");
-            return;
-        }
+        response.setContentType("application/json;charset=UTF-8");
+        PrintWriter out = response.getWriter();
 
-        // Validate email format
-        if (!com.restaurant.util.ValidationUtil.isValidEmail(email)) {
-            response.sendRedirect(request.getContextPath() + "/login.html?error=invalid_email");
+        if (email == null || email.isEmpty() || password == null || password.isEmpty()) {
+            out.print("{\"success\":false,\"message\":\"Email and password required\"}");
+            out.flush();
             return;
         }
 
@@ -115,7 +116,7 @@ public class AuthController extends HttpServlet {
             }
             session.setAttribute("userRole", userRole);
 
-            // Redirect based on role
+            // Build redirect URL based on role
             String redirectUrl;
             switch (userRole) {
                 case ADMIN:
@@ -128,17 +129,17 @@ public class AuthController extends HttpServlet {
                 default:
                     redirectUrl = "index.html";
             }
-            response.sendRedirect(request.getContextPath() + redirectUrl);
+
+            // Return JSON with redirect info for AJAX client
+            out.print("{\"success\":true,\"message\":\"Login successful\",\"redirectUrl\":\"" + redirectUrl + "\",\"role\":\"" + customer.getRole() + "\",\"userId\":" + customer.getUserId() + "}");
+            out.flush();
         } else {
             // Login failed
-            response.sendRedirect(request.getContextPath() + "/login.html?error=invalid_credentials");
+            out.print("{\"success\":false,\"message\":\"Invalid credentials\"}");
+            out.flush();
         }
     }
 
-    /**
-     * Handle user registration.
-     * Demonstrates: Method with INSERT, validation, duplicate email check
-     */
     private void register(HttpServletRequest request, HttpServletResponse response)
             throws SQLException, IOException {
 
@@ -148,22 +149,28 @@ public class AuthController extends HttpServlet {
         String phone = request.getParameter("phone");
         String address = request.getParameter("address");
 
+        response.setContentType("application/json;charset=UTF-8");
+        PrintWriter out = response.getWriter();
+
         // Validation
         if (name == null || name.isEmpty() || email == null || email.isEmpty()
                 || password == null || password.isEmpty()) {
-            response.sendRedirect(request.getContextPath() + "/register.html?error=empty_fields");
+            out.print("{\"success\":false,\"message\":\"All fields required\"}");
+            out.flush();
             return;
         }
 
-        // Validate email format
-        if (!com.restaurant.util.ValidationUtil.isValidEmail(email)) {
-            response.sendRedirect(request.getContextPath() + "/register.html?error=invalid_email");
+        // Validate email format using Java regex
+        if (!email.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+            out.print("{\"success\":false,\"message\":\"Invalid email format\"}");
+            out.flush();
             return;
         }
 
         // Validate password strength
         if (!com.restaurant.util.PasswordUtil.isPasswordStrong(password)) {
-            response.sendRedirect(request.getContextPath() + "/register.html?error=weak_password");
+            out.print("{\"success\":false,\"message\":\"Password too weak\"}");
+            out.flush();
             return;
         }
 
@@ -173,7 +180,8 @@ public class AuthController extends HttpServlet {
         // Check for duplicate email
         User existingUser = userDAO.findByEmail(email);
         if (existingUser != null) {
-            response.sendRedirect(request.getContextPath() + "/register.html?error=duplicate_email");
+            out.print("{\"success\":false,\"message\":\"Email already registered\"}");
+            out.flush();
             return;
         }
 
@@ -194,14 +202,11 @@ public class AuthController extends HttpServlet {
             // Auto-login after registration
             login(request, response);
         } else {
-            response.sendRedirect(request.getContextPath() + "/register.html?error=registration_failed");
+            out.print("{\"success\":false,\"message\":\"Registration failed\"}");
+            out.flush();
         }
     }
 
-    /**
-     * Handle user logout.
-     * Demonstrates: Method with session invalidation
-     */
     private void logout(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
 
@@ -209,6 +214,8 @@ public class AuthController extends HttpServlet {
         if (session != null) {
             session.invalidate();
         }
-        response.sendRedirect(request.getContextPath() + "/login.html");
+        PrintWriter out = response.getWriter();
+        out.print("{\"success\":true,\"message\":\"Logged out successfully\"}");
+        out.flush();
     }
 }
