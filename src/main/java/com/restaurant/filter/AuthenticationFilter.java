@@ -58,8 +58,10 @@ public class AuthenticationFilter implements Filter {
                 return;
             } else {
                 // HTML page without login - redirect to login
+                // Allow /auth endpoint so unauthenticated users can login/register via JSON
                 if (!requestUri.startsWith("/login.html") && !requestUri.startsWith("/register.html")
-                        && !requestUri.startsWith("/index.html") && !requestUri.equals("/")) {
+                        && !requestUri.startsWith("/index.html") && !requestUri.equals("/")
+                        && !requestUri.startsWith("/auth")) {
                     response.sendRedirect(contextPath + "/login.html?error=unauthenticated");
                     return;
                 }
