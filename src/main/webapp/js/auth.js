@@ -41,9 +41,13 @@ async function loginUser(email, password) {
 
         if (response.ok && result.success) {
             showMessage('loginMessage', 'Login successful!', 'success');
+            // Preserve return URL from query parameter (e.g., from checkout.html?redirect=checkout.html)
             setTimeout(() => {
-                window.location.href = result.redirectUrl || 'index.html';
+                const urlParams = new URLSearchParams(window.location.search);
+                const redirectParam = urlParams.get('redirect');
+                window.location.href = redirectParam || (result.redirectUrl || 'index.html');
             }, 1000);
+            window.loggedInUser = true;
             return true;
         } else {
             showMessage('loginMessage', result.message || 'Login failed', 'error');
@@ -103,8 +107,11 @@ async function registerUser(name, email, password, phone, address) {
 
         if (response.ok && result.success) {
             showMessage('registerMessage', 'Registration successful! Redirecting...', 'success');
+            window.loggedInUser = true;
             setTimeout(() => {
-                window.location.href = 'login.html';
+                const urlParams = new URLSearchParams(window.location.search);
+                const redirectParam = urlParams.get('redirect');
+                window.location.href = redirectParam || 'login.html';
             }, 1500);
             return true;
         } else {
