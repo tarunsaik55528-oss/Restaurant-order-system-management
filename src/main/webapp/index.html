@@ -3,28 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hungry Hub - Restaurant Ordering</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>Hungry Hub — Cinematic Gastronomy & Ordering</title>
+    <!-- Google Fonts: Cormorant Garamond & Manrope -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="cinematic-body">
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="index.html">
-                <img src="img/logo.svg" alt="Hungry Hub" height="40">
-                <span>Hungry Hub</span>
+    <!-- Cinematic Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark cinematic-nav fixed-top">
+        <div class="container">
+            <a class="navbar-brand cinematic-brand" href="index.html">
+                <span class="brand-name">Hungry Hub</span>
+                <span class="brand-dot">.</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center gap-4 mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="index.html">Home</a>
+                        <a class="nav-link active" href="index.html">Home</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="menu.html">Menu</a>
@@ -32,120 +36,235 @@
                     <li class="nav-item">
                         <a class="nav-link" href="about.html">About</a>
                     </li>
-                </ul>
-                <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link" href="login.html">Login</a>
+                        <a class="nav-link btn-nav-login" href="login.html">Login</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="register.html">Register</a>
+                        <a class="nav-link btn-nav-order" href="register.html">Get Started</a>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <header class="hero-section">
-        <div class="container position-relative">
-            <div class="hero-content">
-                <h1 class="display-hero">Hungry Hub<span class="accent">.</span></h1>
-                <p class="hero-tagline">Where Hunger Meets Happiness</p>
-                <p class="hero-desc">Discover delicious food, order with ease, and track every bite from kitchen to doorstep.</p>
-                <div class="hero-cta">
-                    <a href="login.html" class="btn btn-outline-light btn-lg me-3">Login</a>
-                    <a href="register.html" class="btn btn-primary btn-lg">Order Now</a>
+    <!-- Cinematic Hero Section -->
+    <header class="cinematic-hero">
+        <div class="hero-backdrop"></div>
+        <div class="container position-relative z-2">
+            <div class="row align-items-center min-vh-100 py-5">
+                <div class="col-lg-7">
+                    <div class="hero-badge mb-3">
+                        <span>✦ Award-Winning Culinary Craft</span>
+                    </div>
+                    <h1 class="cinematic-title">Savor Every Moment<span class="accent">.</span></h1>
+                    <p class="cinematic-subtitle">Immerse your senses in artisanal gastronomy. Crafted with passion, delivered with precision, and designed for unforgettable dining.</p>
+                    <div class="hero-actions d-flex flex-wrap gap-3 mt-4">
+                        <a href="menu.html" class="btn btn-cinematic-primary">Explore Menu</a>
+                        <a href="register.html" class="btn btn-cinematic-outline">Order Online</a>
+                    </div>
+                </div>
+                <div class="col-lg-5 text-center position-relative">
+                    <!-- Interactive 3D Hero Plate -->
+                    <div class="hero-3d-plate" role="region" aria-label="Interactive signature dish preview">
+                        <div class="hero-3d-plate-inner"></div>
+                        <div class="hero-food-badge">Signature Truffle Burger • ₹340</div>
+                    </div>
                 </div>
             </div>
-
-            <!-- Interactive 3D Centerpiece -->
-            <div class="hero-3d-plate" role="region" aria-label="Interactive signature dish preview">
-                <div class="hero-3d-plate-inner"></div>
-                <div class="hero-food-badge">Signature Dish • ₹280</div>
-            </div>
         </div>
-
-        <!-- Depth overlay -->
-        <div class="hero-depth"></div>
     </header>
 
-    <!-- Why Hungry Hub Section -->
-    <section class="features-section">
-        <div class="container">
-            <div class="text-center">
-                <h2 class="section-title">Why Hungry Hub?</h2>
+    <!-- Interactive 3D Exploded Burger Section -->
+    <section class="exploded-burger-section py-5">
+        <div class="container py-5">
+            <div class="row text-center mb-5">
+                <div class="col-lg-8 mx-auto">
+                    <span class="section-subtitle">Interactive Masterpiece</span>
+                    <h2 class="section-heading">The Anatomy of Perfection</h2>
+                    <p class="section-desc">Scroll or drag to disassemble our legendary Artisan Smash Burger and explore each meticulously sourced layer.</p>
+                </div>
             </div>
-            <div class="row g-4">
-                <div class="col-md-3">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="bi bi-star"></i>
-                        </i>
-                        <h3>Fresh &amp; Delicious</h3>
-                        <p>Enjoy a wide selection of delicious meals made with fresh ingredients.</p>
+
+            <!-- Exploded Burger 3D Stage -->
+            <div class="burger-stage-container" id="burgerStage">
+                <div class="burger-assembly" id="burgerAssembly">
+                    <!-- Layer 1: Top Bun -->
+                    <div class="burger-layer layer-top-bun" data-depth="3.5" data-title="Toasted Brioche Bun" data-desc="Handcrafted brioche glazed with artisanal butter and sesame seeds.">
+                        <div class="layer-visual"></div>
+                        <div class="layer-callout left">
+                            <span class="callout-dot"></span>
+                            <div class="callout-content">
+                                <h4>Toasted Brioche</h4>
+                                <p>Golden, buttery, and light as air.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layer 2: Signature Sauce -->
+                    <div class="burger-layer layer-sauce-top" data-depth="2.8" data-title="Truffle Aioli" data-desc="House-made black truffle aioli with herbs and cracked pepper.">
+                        <div class="layer-visual"></div>
+                    </div>
+
+                    <!-- Layer 3: Crisp Lettuce -->
+                    <div class="burger-layer layer-lettuce" data-depth="2.1" data-title="Organic Butter Lettuce" data-desc="Crisp, locally sourced hydroponic butter lettuce leaves.">
+                        <div class="layer-visual"></div>
+                        <div class="layer-callout right">
+                            <span class="callout-dot"></span>
+                            <div class="callout-content">
+                                <h4>Crisp Lettuce</h4>
+                                <p>Harvested daily for maximum crunch.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layer 4: Heirloom Tomato -->
+                    <div class="burger-layer layer-tomato" data-depth="1.4" data-title="Vine-Ripened Tomato" data-desc="Sun-drenched heirloom tomato slices seasoned with sea salt.">
+                        <div class="layer-visual"></div>
+                    </div>
+
+                    <!-- Layer 5: Aged Cheddar -->
+                    <div class="burger-layer layer-cheese" data-depth="0.7" data-title="Aged Vermont Cheddar" data-desc="Melted to perfection over the hot smash patty for rich umami.">
+                        <div class="layer-callout left">
+                            <span class="callout-dot"></span>
+                            <div class="callout-content">
+                                <h4>Aged Cheddar</h4>
+                                <p>Rich, creamy, and impeccably aged.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layer 6: Wagyu Patty -->
+                    <div class="burger-layer layer-patty" data-depth="0.0" data-title="Prime Wagyu Beef Patty" data-desc="Double smashed prime Wagyu beef with caramelized crispy edges.">
+                        <div class="layer-visual"></div>
+                        <div class="layer-callout right highlight">
+                            <span class="callout-dot"></span>
+                            <div class="callout-content">
+                                <h4>Prime Wagyu Patty</h4>
+                                <p>Juicy, 100% grass-fed premium beef.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layer 7: Smoky BBQ Glaze -->
+                    <div class="burger-layer layer-sauce-bottom" data-depth="-0.7" data-title="Smoky Bourbon Glaze" data-desc="Small-batch bourbon reduction infused with chipotle.">
+                        <div class="layer-visual"></div>
+                    </div>
+
+                    <!-- Layer 8: Bottom Bun -->
+                    <div class="burger-layer layer-bottom-bun" data-depth="-1.5" data-title="Toasted Crown Base" data-desc="Seared on the flat top to lock in juices and prevent sogginess.">
+                        <div class="layer-visual"></div>
+                        <div class="layer-callout left">
+                            <span class="callout-dot"></span>
+                            <div class="callout-content">
+                                <h4>Crown Base</h4>
+                                <p>Sturdy support for an unforgettable bite.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="bi bi-easel"></i>
-                        </i>
-                        <h3>Easy Ordering</h3>
-                        <p>Browse the menu and place your order in just a few clicks.</p>
+
+                <!-- Interaction Hint -->
+                <div class="burger-interaction-hint text-center">
+                    <i class="bi bi-arrow-down-up"></i> Scroll down to explode layers
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Editorial Features Section -->
+    <section class="editorial-features py-5">
+        <div class="container py-4">
+            <div class="row g-5 align-items-center">
+                <div class="col-lg-6">
+                    <span class="section-subtitle">Our Philosophy</span>
+                    <h2 class="section-heading mb-4">Where Passion Meets the Plate</h2>
+                    <p class="text-muted-editorial mb-4">Every dish we create is a testament to uncompromising quality. From farm-fresh organic produce to ethically sourced meats, our chefs harmonize traditional culinary wisdom with modern innovation.</p>
+                    <div class="row g-4">
+                        <div class="col-sm-6">
+                            <div class="feature-item-editorial">
+                                <i class="bi bi-flower1"></i>
+                                <h4>Farm to Table</h4>
+                                <p>Sourced within 50 miles from certified organic farms.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="feature-item-editorial">
+                                <i class="bi bi-stopwatch"></i>
+                                <h4>Real-Time Tracking</h4>
+                                <p>Live status updates from our kitchen to your door.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="bi bi-clock-history"></i>
-                        </i>
-                        <h3>Order Tracking</h3>
-                        <p>Track your order from confirmation to completion.</p>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="feature-card">
-                        <div class="feature-icon">
-                            <i class="bi bi-shield-check"></i>
-                        </i>
-                        <h3>Secure Payments</h3>
-                        <p>Choose from the available payment options with confidence.</p>
+                <div class="col-lg-6">
+                    <div class="editorial-image-grid">
+                        <div class="img-box img-box-1"></div>
+                        <div class="img-box img-box-2"></div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Menu Preview Section -->
-    <section class="menu-preview-section">
-        <div class="container">
-            <div class="text-center mb-4">
-                <h2 class="section-title">Featured Items</h2>
+    <!-- Featured Menu Showcase -->
+    <section class="cinematic-menu-section py-5">
+        <div class="container py-4">
+            <div class="d-flex justify-content-between align-items-end mb-5">
+                <div>
+                    <span class="section-subtitle">Curated Selection</span>
+                    <h2 class="section-heading">Featured Masterpieces</h2>
+                </div>
+                <a href="menu.html" class="btn btn-cinematic-outline">View Full Menu →</a>
             </div>
-            <div class="row g-4">
-                <!-- Menu cards will be populated by JavaScript -->
-                <div class="col-12">
-                    <div class="empty-state text-center">
-                        <i class="bi bi-food text-muted fs-1 mb-3"></i>
-                        <h5>Loading menu...</h5>
-                        <p class="text-muted">The menu is being loaded. Please wait.</p>
+            <div class="row g-4" id="featuredMenuGrid">
+                <!-- Dynamically populated via menu.js -->
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-warning" role="status">
+                        <span class="visually-hidden">Loading masterpieces...</span>
                     </div>
                 </div>
-            </div>
-            <div class="text-center">
-                <a href="menu.html" class="btn btn-outline-primary">View Full Menu</a>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="footer-section">
+    <!-- Cinematic Footer -->
+    <footer class="cinematic-footer pt-5 pb-4">
         <div class="container">
-            <div class="row">
-                <div class="col-12 text-center">
-                    <p>&copy; 2026 Hungry Hub. All rights reserved.</p>
-                    <p class="muted small">Food ordering and delivery</p>
+            <div class="row g-4 mb-5">
+                <div class="col-lg-4">
+                    <a class="navbar-brand cinematic-brand mb-3 d-inline-block" href="index.html">
+                        <span class="brand-name">Hungry Hub</span>
+                        <span class="brand-dot">.</span>
+                    </a>
+                    <p class="text-muted-editorial">Elevating food ordering into an art form. Exceptional flavors delivered seamlessly.</p>
                 </div>
+                <div class="col-lg-2 col-6">
+                    <h5 class="footer-heading">Navigation</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="menu.html">Menu</a></li>
+                        <li><a href="about.html">About</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h5 class="footer-heading">Account</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="login.html">Login</a></li>
+                        <li><a href="register.html">Register</a></li>
+                        <li><a href="cart.html">Cart</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h5 class="footer-heading">Stay Updated</h5>
+                    <p class="text-muted-editorial small">Subscribe to receive seasonal menu updates and exclusive tasting invitations.</p>
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control cinematic-input" placeholder="Enter your email">
+                        <button class="btn btn-cinematic-primary" type="button">Join</button>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top border-dark pt-4 text-center">
+                <p class="text-muted-editorial small mb-0">&copy; 2026 Hungry Hub. All rights reserved. Crafted with precision.</p>
             </div>
         </div>
     </footer>

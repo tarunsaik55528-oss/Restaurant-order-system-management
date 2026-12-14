@@ -1,143 +1,145 @@
 /**
- * Interactions JavaScript for Hungry Hub
- * Handles 3D effects, scroll animations, mouse tracking, and touch events
+ * Cinematic Interactions JavaScript for Hungry Hub
+ * Handles 3D Hero Parallax, Exploded Burger Scroll & Pointer Physics
  */
 
 document.addEventListener('DOMContentLoaded', function() {
     init3DHero();
+    initExplodedBurger();
     initScrollAnimations();
-    initReducedMotion();
 });
 
 /**
- * Initialize 3D Hero Interaction
+ * Initialize 3D Hero Plate Parallax
  */
 function init3DHero() {
     const plate = document.querySelector('.hero-3d-plate');
     if (!plate) return;
 
-    // Check for reduced motion preference
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    // Initial state
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
     let currentY = 0;
     const friction = 0.08;
 
-    /**
-     * Mouse Move Interaction
-     */
     document.addEventListener('mousemove', (e) => {
-        // Calculate relative mouse position (-1 to 1)
         const x = (e.clientX / window.innerWidth - 0.5) * 2;
         const y = (e.clientY / window.innerHeight - 0.5) * 2;
-
-        // Map to rotation degrees
-        targetX = y * 15; // Up/Down tilt (max 15 deg)
-        targetY = -x * 25; // Left/Right rotate (max 25 deg)
+        targetX = y * 15;
+        targetY = -x * 25;
     });
 
-    /**
-     * Smooth Animation Loop
-     */
     function animate() {
-        // Interpolate values
         currentX += (targetX - currentX) * friction;
         currentY += (targetY - currentY) * friction;
-
-        // Apply transform
-        // Add default tilt (10deg) to X axis
         const rotateX = 10 + currentX;
         plate.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${currentY}deg)`;
-
         requestAnimationFrame(animate);
     }
-
     animate();
 
-    /**
-     * Click Interaction
-     */
     plate.addEventListener('click', () => {
-        plate.classList.add('clicked');
-
-        // Pulse effect and return
+        plate.style.transform += ' scale(1.05)';
         setTimeout(() => {
-            plate.classList.remove('clicked');
-        }, 300);
-    });
-
-    /**
-     * Touch Interaction (Mobile Parallax)
-     */
-    plate.addEventListener('touchstart', (e) => {
-        const touch = e.touches[0];
-        const rect = plate.getBoundingClientRect();
-
-        // Simulate mouse move effect on touch
-        const x = (touch.clientX - rect.left) / rect.width - 0.5;
-        const y = (touch.clientY - rect.top) / rect.height - 0.5;
-
-        targetX = y * 20;
-        targetY = -x * 30;
-    });
-
-    plate.addEventListener('touchend', () => {
-        // Return to resting position
-        targetX = 0;
-        targetY = 0;
+            plate.style.transform = plate.style.transform.replace(' scale(1.05)', '');
+        }, 200);
     });
 }
 
 /**
- * Initialize Scroll-based Animations
+ * Initialize 3D Exploded Burger Scroll & Touch Physics
+ */
+function initExplodedBurger() {
+    const stage = document.getElementById('burgerStage');
+    const assembly = document.getElementById('burgerAssembly');
+    if (!stage || !assembly) return;
+
+    const layers = assembly.querySelectorAll('.burger-layer');
+
+    // Track pointer / touch drag for extra 3D rotation
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let rotX = 25;
+    let rotY = -20;
+
+    stage.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        stage.setPointerCapture(e.pointerId);
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const deltaX = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+        rotY += deltaX * 0.5;
+        rotX -= deltaY * 0.5;
+        startX = e.clientX;
+        startY = e.clientY;
+        assembly.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    });
+
+    stage.addEventListener('pointerup', (e) => {
+        isDragging = false;
+        try {
+            stage.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+    });
+
+    // Scroll-driven explosion
+    window.addEventListener('scroll', () => {
+        const rect = stage.getBoundingClientRect();
+        const windowHeight = window.innerHeight;
+
+        // Calculate progress when stage is in viewport (-1 to 1 approx)
+        const progress = (windowHeight - rect.top) / (windowHeight + rect.height);
+
+        if (progress >= 0 && progress <= 1) {
+            // Explode factor based on scroll position in viewport center
+            const explosionFactor = (progress - 0.5) * 180; // range -90px to 90px per depth unit
+
+            layers.forEach(layer => {
+                const depth = parseFloat(layer.getAttribute('data-depth')) || 0;
+                const translateY = depth * explosionFactor;
+
+                // Keep transform rotation and add translation
+                const currentTransform = assembly.style.transform || `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+                layer.style.transform = `translateY(${translateY}px)`;
+            });
+        }
+    });
+}
+
+/**
+ * Scroll Reveal Animations
  */
 function initScrollAnimations() {
-    const plate = document.querySelector('.hero-3d-plate');
-    const sections = document.querySelectorAll('section');
-
-    window.addEventListener('scroll', () => {
-        const scrollPercent = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
-
-        // Subtly rotate plate as user scrolls
-        if (plate) {
-            if (window.scrollY > 100) {
-                plate.classList.add('scrolled');
-            } else {
-                plate.classList.remove('scrolled');
-            }
-
-            // vertical parallax move
-            const moveY = window.scrollY * 0.1;
-            plate.style.marginTop = `${moveY}px`;
-        }
-
-        // Reveal sections on scroll
-        sections.forEach(section => {
-            const rect = section.getBoundingClientRect();
-            if (rect.top < window.innerHeight * 0.8) {
-                section.classList.add('revealed');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('revealed');
             }
         });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('section').forEach(sec => {
+        sec.style.opacity = '0';
+        sec.style.transform = 'translateY(20px)';
+        sec.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+        observer.observe(sec);
     });
-}
 
-/**
- * Handle Reduced Motion
- */
-function initReducedMotion() {
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    function handleMotionChange() {
-        if (motionQuery.matches) {
-            console.log('Reduced motion enabled: disabling complex interactions');
-            // Disable interactions if needed beyond CSS
+    // Add revealed class style dynamically
+    const style = document.createElement('style');
+    style.innerHTML = `
+        section.revealed {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
         }
-    }
-
-    motionQuery.addEventListener('change', handleMotionChange);
-    handleMotionChange();
+    `;
+    document.head.appendChild(style);
 }
