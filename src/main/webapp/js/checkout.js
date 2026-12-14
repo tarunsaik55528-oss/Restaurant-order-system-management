@@ -172,6 +172,27 @@ function initCheckoutForm() {
 }
 
 /**
+ * Debug checkout API response with full diagnostics
+ * @param {Response} response - The fetch response
+ * @returns {Promise<Object>} Parsed result or null
+ */
+async function debugCheckoutResponse(response) {
+    const text = await response.text();
+    console.log("CHECKOUT DEBUG - status:", response.status);
+    console.log("CHECKOUT DEBUG - content-type:", response.headers.get("content-type"));
+    console.log("CHECKOUT DEBUG - raw response:", text);
+    let result;
+    try {
+        result = JSON.parse(text);
+        console.log("CHECKOUT DEBUG - parsed result:", result);
+    } catch (e) {
+        console.error("CHECKOUT DEBUG - JSON parse failed, raw text was:", text);
+        return null;
+    }
+    return result;
+}
+
+/**
  * Submit the order to the backend API
  * @param {Object} formData - Collected form data
  */
@@ -206,9 +227,9 @@ function submitOrder(formData) {
                 window.location.href = '/login.html?redirect=checkout.html&session_expired=1';
                 throw new Error('Unauthenticated');
             }
-            return response.text().then(text => { throw new Error(text || 'Request failed'); });
+            return debugCheckoutResponse(response).then(text => { throw new Error(text || 'Request failed'); });
         }
-        return response.json();
+        return debugCheckoutResponse(response);
     })
     .then(data => {
         if (data && data.success) {

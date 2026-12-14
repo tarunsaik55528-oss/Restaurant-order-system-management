@@ -28,11 +28,16 @@ async function loginUser(email, password) {
         });
 
         const text = await response.text();
+        console.log("AUTH DEBUG - status:", response.status);
+        console.log("AUTH DEBUG - content-type:", response.headers.get("content-type"));
+        console.log("AUTH DEBUG - raw response:", text);
+        console.log("AUTH DEBUG - request body was:", JSON.stringify(formData));
         let result;
         try {
             result = JSON.parse(text);
+            console.log("AUTH DEBUG - parsed result:", result);
         } catch (e) {
-            console.error("Invalid server response:", text);
+            console.error("AUTH DEBUG - JSON parse failed, raw text was:", text);
             showMessage('loginMessage', 'Server returned an unexpected response.', 'error');
             submitBtn.textContent = originalBtnText;
             submitBtn.disabled = false;
