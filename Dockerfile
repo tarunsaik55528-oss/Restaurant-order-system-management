@@ -21,7 +21,7 @@ RUN mvn -B dependency:go-offline
 COPY src ./src
 
 # Run Maven build and generate WAR
-# WAR artifact name: RestaurantManagementSystem-1.0-SNAPSHOT.war
+# WAR artifact name: ROOT.war
 RUN mvn -B package -DskipTests
 
 # ============================================================
@@ -52,7 +52,7 @@ COPY --from=build /app/target/ROOT.war /usr/local/tomcat/webapps/ROOT.war
 # Tomcat automatically deploys and explodes ROOT.war on startup
 # No manual directory creation needed
 # Railway/Render provides the PORT env var
-# Tomcat official image already configures itself to use $PORT env var
+# Tomcat official image natively supports $PORT env var for Connector port
 # Do NOT hardcode port - let the image handle it automatically
 
 # Health check endpoint
@@ -64,16 +64,10 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 # ============================================================
 # Tomcat starts automatically from the official image
 # The WAR will be deployed on startup
-# ============================================================
+# The tomcat:10.1-jdk21 image natively reads $PORT env var and substitutes
+# it into server.xml <Connector port="..."> at startup.
+# No custom ENTRYPOINT needed — the image's own startup mechanism handles $PORT.
 
 # Expose the port Render will use
 # Tomcat official image already exposes $PORT
 EXPOSE ${PORT:-8080}
-
-# Start the Tomcat server with the correct port.
-# Railway injects the PORT env var at container start.
-# We use runtime sed to substitute the port in server.xml so Tomcat
-# listens on the port Railway provides, instead of a hardcoded port.
-# This is necessary because Tomcat 10.1 does not have a native SERVER_PORT
-# environment variable; the Connector port is configured in server.xml.
-ENTRYPOINT ["sh", "-c", "sed -i 's|port=\"8080\"|port=\"${PORT:-8080}\"|' /usr/local/tomcat/conf/server.xml && exec catalina.sh run"]
