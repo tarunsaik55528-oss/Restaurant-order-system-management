@@ -69,9 +69,10 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 # Tomcat official image already exposes $PORT
 EXPOSE ${PORT:-8080}
 
-# Startup-time environment substitution: resolve $PORT in server.xml so Tomcat
+# Start the Tomcat server with the correct port.
+# Railway injects the PORT env var at container start.
+# We use runtime sed to substitute the port in server.xml so Tomcat
 # listens on the port Railway provides, instead of a hardcoded port.
-# Railway's PORT env var is injected by the platform at container start.
-# The ENTRYPOINT below performs runtime substitution of $PORT in server.xml
-# so Tomcat listens on the port Railway provides, instead of a hardcoded port.
+# This is necessary because Tomcat 10.1 does not have a native SERVER_PORT
+# environment variable; the Connector port is configured in server.xml.
 ENTRYPOINT ["sh", "-c", "sed -i 's|port=\"8080\"|port=\"${PORT:-8080}\"|' /usr/local/tomcat/conf/server.xml && exec catalina.sh run"]
