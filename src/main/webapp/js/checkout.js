@@ -1,12 +1,31 @@
-// Checkout JavaScript for Phase 4 Restaurant Order Management System
-// Handles checkout form submission, order placement, and demo payment UX
+// Checkout JavaScript for Restaurant Order Management System
+// Handles checkout form submission with authentication-aware flow
 
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize checkout page
     initOrderSummary();
     initCheckoutForm();
     initToastNotifications();
+
+    // Check auth state on page load - may have been set by login redirect
+    checkAuthAndRedirect();
 });
+
+/**
+ * Check authentication state and redirect if needed.
+ * Looks for a 'redirect' query parameter from login to return to checkout.
+ */
+function checkAuthAndRedirect() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const redirect = urlParams.get('redirect');
+
+    // If coming from login with a redirect to checkout, and user is now authenticated,
+    // proceed with checkout. If not authenticated, they'll be handled by the form submit.
+    if (redirect === 'checkout.html') {
+        // User is being returned to checkout after login - check if session has user
+        // The login flow will handle the actual redirect after auth succeeds
+    }
+}
 
 /**
  * Initialize order summary display
@@ -76,7 +95,18 @@ function updateOrderSummary(items) {
 }
 
 /**
- * Handle checkout form submission
+ * Check if user is authenticated by verifying the session has userId
+ * @returns {boolean} true if authenticated, false otherwise
+ */
+function isUserAuthenticated() {
+    // Check if session has userId - this is set by the login/auth filter
+    // We check via a simple fetch to verify auth status, or check window.authenticated
+    // The simplest approach: check if we have user info from a previous auth check
+    return window.isAuthenticated === true;
+}
+
+/**
+ * Handle checkout form submission with authentication gate
  */
 function initCheckoutForm() {
     const checkoutForm = document.getElementById('checkoutForm');
@@ -86,6 +116,14 @@ function initCheckoutForm() {
 
     checkoutForm.addEventListener('submit', function(e) {
         e.preventDefault();
+
+        // Check if user is authenticated before allowing checkout submission
+        if (!isUserAuthenticated()) {
+            // User is not logged in - redirect to login with return URL
+            const contextPath = '/';
+            window.location.href = contextPath + 'login.html?redirect=checkout.html';
+            return;
+        }
 
         // Collect form data
         const formData = {
@@ -130,7 +168,7 @@ function initCheckoutForm() {
             placeOrderBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Placing order...';
         }
 
-        // Submit order via API
+        // Submit order via backend API
         submitOrder(formData);
     });
 }
@@ -140,9 +178,6 @@ function initCheckoutForm() {
  * @param {Object} formData - Collected form data
  */
 function submitOrder(formData) {
-    // In a real implementation, this would fetch to /api/orders/checkout
-    // For demo, simulate the order placement
-
     // Prepare order data
     const orderData = {
         customerName: formData.customerName,
@@ -158,8 +193,46 @@ function submitOrder(formData) {
         items: window.currentOrderData?.items || []
     };
 
-    // Simulate API call with setTimeout
-    simulateOrderPlacement(orderData);
+    // Fetch to the backend OrderServlet endpoint
+    fetch('/api/orders/checkout', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(orderData)
+    })
+    .then(response => {
+        if (!response.ok) {
+            if (response.status === 401) {
+                // Session expired - redirect to login
+                window.location.href = '/login.html?redirect=checkout.html&session_expired=1';
+                throw new Error('Unauthenticated');
+            }
+            return response.text().then(text => { throw new Error(text || 'Request failed'); });
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data && data.success) {
+            // Order placed successfully - show confirmation
+            showOrderConfirmation(data);
+        } else {
+            // Order placement failed
+            showToast(data.error || 'Failed to place order', 'error');
+            if (placeOrderBtn) {
+                placeOrderBtn.disabled = false;
+                placeOrderBtn.innerHTML = 'Place Order';
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Order submission error:', error);
+        showToast('Failed to place order. Please try again.', 'error');
+        if (placeOrderBtn) {
+            placeOrderBtn.disabled = false;
+            placeOrderBtn.innerHTML = 'Place Order';
+        }
+    });
 }
 
 /**

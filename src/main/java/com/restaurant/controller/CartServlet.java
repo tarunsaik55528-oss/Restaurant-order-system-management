@@ -13,6 +13,7 @@ import java.util.logging.Logger;
  * Demonstrates: Controller pattern, handling cart requests,
  * communication with CartService, authentication enforcement.
  * Cart mutations require authenticated customer access.
+ * Cart viewing is allowed for guests.
  */
 public class CartServlet extends HttpServlet {
 
@@ -33,19 +34,21 @@ public class CartServlet extends HttpServlet {
 
         // Check authentication for cart operations
         HttpSession session = request.getSession(false);
-        if (session == null || session.getAttribute("loggedInUser") == null) {
-            // Not authenticated - for cart operations, redirect to login
-            if ("view".equals(action) || action == null) {
+
+        if ("calculate".equals(action)) {
+            // Calculate totals - requires authentication
+            if (session == null || session.getAttribute("loggedInUser") == null) {
                 response.sendRedirect(contextPath + "/login.html?error=unauthenticated");
-            } else {
-                response.sendRedirect(contextPath + "/login.html?error=unauthenticated");
+                return;
             }
-            return;
         }
+
+        // View cart - allowed for guests (cart may be empty or have items from current session)
+        // Do NOT redirect unauthenticated guests away from viewing their cart
 
         try {
             if ("view".equals(action) || action == null) {
-                // Display cart
+                // Display cart - guests can view, authenticated users get their session cart
                 CartService cs = (CartService) session.getAttribute("cartService");
                 if (cs == null) {
                     cs = new CartService();
@@ -55,22 +58,28 @@ public class CartServlet extends HttpServlet {
                 request.setAttribute("pageTitle", "Shopping Cart");
                 request.getRequestDispatcher("/cart.html")
                         .forward(request, response);
-
             } else if ("calculate".equals(action)) {
-                // Calculate totals
                 CartService cs = (CartService) session.getAttribute("cartService");
                 if (cs == null) {
                     cs = new CartService();
+                    double subtotal = cs.calculateSubtotal();
+                    double tax = cs.calculateTax();
+                    double grandTotal = cs.calculateGrandTotal();
+                    response.setContentType("application/json");
+                    response.setCharacterEncoding("UTF-8");
+                    response.getWriter().write("{\"subtotal\": " + String.format("%.2f", subtotal)
+                            + ", \"tax\": " + String.format("%.2f", tax)
+                            + ", \"grandTotal\": " + String.format("%.2f", grandTotal) + "}");
+                } else {
+                    double subtotal = cs.calculateSubtotal();
+                    double tax = cs.calculateTax();
+                    double grandTotal = cs.calculateGrandTotal();
+                    response.setContentType("application/json");
+                    response.setCharacterEncoding("UTF-8");
+                    response.getWriter().write("{\"subtotal\": " + String.format("%.2f", subtotal)
+                            + ", \"tax\": " + String.format("%.2f", tax)
+                            + ", \"grandTotal\": " + String.format("%.2f", grandTotal) + "}");
                 }
-                double subtotal = cs.calculateSubtotal();
-                double tax = cs.calculateTax();
-                double grandTotal = cs.calculateGrandTotal();
-
-                response.setContentType("application/json");
-                response.setCharacterEncoding("UTF-8");
-                response.getWriter().write("{\"subtotal\": " + String.format("%.2f", subtotal)
-                        + ", \"tax\": " + String.format("%.2f", tax)
-                        + ", \"grandTotal\": " + String.format("%.2f", grandTotal) + "}");
             }
 
         } catch (Exception e) {
