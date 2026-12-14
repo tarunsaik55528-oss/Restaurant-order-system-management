@@ -39,8 +39,8 @@ public class UserDAO {
             return false;
         }
 
-        String sql = "INSERT INTO users (name, email, password_hash, role, is_active, phone, address) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (name, email, password_hash, role_id, is_active, phone, address) "
+                + "VALUES (?, ?, ?, (SELECT role_id FROM roles WHERE role_name = ?), ?, ?, ?)";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, user.getName());
@@ -59,10 +59,6 @@ public class UserDAO {
             return false;
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Error creating user: " + e.getMessage(), e);
-            // Check for duplicate email
-            if (e.getErrorCode() == 1062) { // MySQL duplicate entry
-                System.err.println("Duplicate email: " + user.getEmail());
-            }
             return false;
         }
     }
