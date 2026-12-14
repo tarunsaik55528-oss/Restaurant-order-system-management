@@ -5,6 +5,70 @@
  * Register a new user.
  * Sends POST request to /auth?action=register (AuthController)
  */
+async function registerUser(name, email, password, phone, address) {
+    const formData = {
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password: password,
+        phone: phone,
+        address: address,
+        action: 'register'
+    };
+
+    const form = document.getElementById('registerForm');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn.textContent;
+    submitBtn.textContent = 'Creating account...';
+    submitBtn.disabled = true;
+
+    try {
+        const response = await fetch('/auth', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams(formData)
+        });
+
+        const text = await response.text();
+        let result;
+        try {
+            result = JSON.parse(text);
+            console.log("AUTH DEBUG - parsed result:", result);
+        } catch (e) {
+            console.error("AUTH DEBUG - JSON parse failed, raw text was:", text);
+            showMessage('registerMessage', 'Server returned an unexpected response.', 'error');
+            submitBtn.textContent = originalBtnText;
+            submitBtn.disabled = false;
+            return false;
+        }
+
+        if (response.ok && result.success) {
+            showMessage('registerMessage', 'Registration successful! Redirecting...', 'success');
+            window.loggedInUser = true;
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+            return true;
+        } else {
+            showMessage('registerMessage', result.message || 'Registration failed', 'error');
+            submitBtn.textContent = originalBtnText;
+            submitBtn.disabled = false;
+            return false;
+        }
+    } catch (error) {
+        console.error('Registration error:', error);
+        showMessage('registerMessage', 'Server error. Please try again.', 'error');
+        submitBtn.textContent = originalBtnText;
+        submitBtn.disabled = false;
+        return false;
+    }
+}
+
+/**
+ * Log in the user.
+ * Sends POST request to /auth?action=login (AuthController)
+ */
 async function loginUser(email, password) {
     const formData = {
         email: email.trim(),
@@ -63,71 +127,6 @@ async function loginUser(email, password) {
     } catch (error) {
         console.error('Login error:', error);
         showMessage('loginMessage', 'Server error. Please try again.', 'error');
-        submitBtn.textContent = originalBtnText;
-        submitBtn.disabled = false;
-        return false;
-    }
-}
-
-/**
- * Register a new user.
- * Sends POST request to /auth?action=register (AuthController)
- */
-async function registerUser(name, email, password, phone, address) {
-    const formData = {
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        password: password,
-        phone: phone,
-        address: address,
-        action: 'register'
-    };
-
-    const form = document.getElementById('registerForm');
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const originalBtnText = submitBtn.textContent;
-    submitBtn.textContent = 'Creating account...';
-    submitBtn.disabled = true;
-
-    try {
-        const response = await fetch('/auth', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-            },
-            body: new URLSearchParams(formData)
-        });
-
-        const text = await response.text();
-        let result;
-        try {
-            result = JSON.parse(text);
-        } catch (e) {
-            console.error("Invalid server response:", text);
-            showMessage('registerMessage', 'Server returned an unexpected response.', 'error');
-            submitBtn.textContent = originalBtnText;
-            submitBtn.disabled = false;
-            return false;
-        }
-
-        if (response.ok && result.success) {
-            showMessage('registerMessage', 'Registration successful! Redirecting...', 'success');
-            window.loggedInUser = true;
-            setTimeout(() => {
-                const urlParams = new URLSearchParams(window.location.search);
-                const redirectParam = urlParams.get('redirect');
-                window.location.href = redirectParam || 'login.html';
-            }, 1500);
-            return true;
-        } else {
-            showMessage('registerMessage', result.message || 'Registration failed', 'error');
-            submitBtn.textContent = originalBtnText;
-            submitBtn.disabled = false;
-            return false;
-        }
-    } catch (error) {
-        console.error('Registration error:', error);
-        showMessage('registerMessage', 'Server error. Please try again.', 'error');
         submitBtn.textContent = originalBtnText;
         submitBtn.disabled = false;
         return false;

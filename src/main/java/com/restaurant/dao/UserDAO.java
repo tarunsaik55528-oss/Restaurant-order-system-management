@@ -66,9 +66,10 @@ public class UserDAO {
     /**
      * Find user by email address.
      * Demonstrates: Method with SELECT and PreparedStatement
+     * Uses role_id foreign key (schema-aligned).
      */
     public User findByEmail(String email) {
-        String sql = "SELECT user_id, name, email, password_hash, role, is_active, phone, address "
+        String sql = "SELECT user_id, name, email, password_hash, role_id, is_active, phone, address "
                 + "FROM users WHERE email = ?";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
@@ -76,7 +77,23 @@ public class UserDAO {
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    return extractUserFromRs(rs);
+                    // Load role name from roles table using role_id foreign key
+                    String roleName = "";
+                    try {
+                        PreparedStatement roleStmt = connection.prepareStatement(
+                                "SELECT role_name FROM roles WHERE role_id = ?");
+                        roleStmt.setInt(1, rs.getInt("role_id"));
+                        ResultSet roleRs = roleStmt.executeQuery();
+                        if (roleRs.next()) {
+                            roleName = roleRs.getString("role_name");
+                        }
+                        roleRs.close();
+                        roleStmt.close();
+                    } catch (SQLException e) {
+                        logger.log(Level.WARNING, "Could not load role name for user " + email, e);
+                    }
+                    User user = extractUserFromRs(rs, roleName);
+                    return user;
                 }
             }
         } catch (SQLException e) {
@@ -88,9 +105,10 @@ public class UserDAO {
     /**
      * Find user by user ID.
      * Demonstrates: Method with SELECT and PreparedStatement
+     * Uses role_id foreign key (schema-aligned).
      */
     public User findById(int userId) {
-        String sql = "SELECT user_id, name, email, password_hash, role, is_active, phone, address "
+        String sql = "SELECT user_id, name, email, password_hash, role_id, is_active, phone, address "
                 + "FROM users WHERE user_id = ?";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
@@ -98,7 +116,22 @@ public class UserDAO {
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    return extractUserFromRs(rs);
+                    // Load role name from roles table using role_id foreign key
+                    String roleName = "";
+                    try {
+                        PreparedStatement roleStmt = connection.prepareStatement(
+                                "SELECT role_name FROM roles WHERE role_id = ?");
+                        roleStmt.setInt(1, rs.getInt("role_id"));
+                        ResultSet roleRs = roleStmt.executeQuery();
+                        if (roleRs.next()) {
+                            roleName = roleRs.getString("role_name");
+                        }
+                        roleRs.close();
+                        roleStmt.close();
+                    } catch (SQLException e) {
+                        logger.log(Level.WARNING, "Could not load role name for user ID " + userId, e);
+                    }
+                    return extractUserFromRs(rs, roleName);
                 }
             }
         } catch (SQLException e) {
@@ -150,14 +183,19 @@ public class UserDAO {
     /**
      * Extract User object from ResultSet.
      * Helper method to avoid code duplication.
+     * @param roleName optional role name to set; if null, role_id must be resolved externally
      */
-    private User extractUserFromRs(ResultSet rs) throws SQLException {
+    private User extractUserFromRs(ResultSet rs, String roleName) throws SQLException {
         User user = new User();
         user.setUserId(rs.getInt("user_id"));
         user.setName(rs.getString("name"));
         user.setEmail(rs.getString("email"));
         user.setPasswordHash(rs.getString("password_hash"));
-        user.setRole(rs.getString("role"));
+        if (roleName != null) {
+            user.setRole(roleName);
+        } else {
+            user.setRole(rs.getString("role"));
+        }
         user.setActive(rs.getBoolean("is_active"));
         user.setPhone(rs.getString("phone"));
         user.setAddress(rs.getString("address"));
@@ -167,9 +205,13 @@ public class UserDAO {
     /**
      * Get all users with a specific role.
      * Demonstrates: Method with SELECT and role filtering
+     * Uses role_id foreign key (schema-aligned).
      */
     public java.util.List<User> getUsersByRole(String role) {
-        String sql = "SELECT user_id, name, email, password_hash, role, is_active FROM users WHERE role = ?";
+        String sql = "SELECT u.user_id, u.name, u.email, u.password_hash, u.role_id, u.is_active, u.phone, u.address "
+                + "FROM users u "
+                + "JOIN roles r ON u.role_id = r.role_id "
+                + "WHERE r.role_name = ?";
         java.util.List<User> users = new java.util.ArrayList<>();
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
@@ -177,7 +219,8 @@ public class UserDAO {
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
-                    User user = extractUserFromRs(rs);
+                    // Role name is from the JOIN, no need for separate lookup
+                    User user = extractUserFromRs(rs, role);
                     users.add(user);
                 }
             }

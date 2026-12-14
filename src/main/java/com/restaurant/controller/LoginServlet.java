@@ -2,6 +2,7 @@ package com.restaurant.controller;
 
 import com.restaurant.model.User;
 import com.restaurant.service.AuthenticationService;
+import com.restaurant.service.DemoUserService;
 import com.restaurant.util.ValidationUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
@@ -13,23 +14,33 @@ import java.util.logging.Logger;
  * Servlet handling user login.
  * Demonstrates: Controller pattern, authentication flow,
  * session management, role-based redirection.
+ * Supports both real database authentication and file-based demo mode.
  */
 public class LoginServlet extends HttpServlet {
 
     private static final Logger logger = Logger.getLogger(LoginServlet.class.getName());
     private AuthenticationService authService;
+    private DemoUserService demoUserService;
 
     @Override
     public void init() throws ServletException {
         authService = new AuthenticationService();
+        demoUserService = DemoUserService.getInstance();
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        // Support both "email" and "username" parameters
+        String username = request.getParameter("username");
         String email = request.getParameter("email");
         String password = request.getParameter("password");
+
+        // If username is provided but not email, treat it as email for lookup
+        if (username != null && email == null) {
+            email = username;
+        }
 
         String contextPath = request.getContextPath();
 
@@ -51,20 +62,46 @@ public class LoginServlet extends HttpServlet {
                 return;
             }
 
-            // Authenticate user through service layer
-            User authenticatedUser = authService.authenticateUser(email.trim(), password);
+            // Authenticate user - try demo mode first if enabled, then real service
+            User authenticatedUser = null;
+
+            if (DemoUserService.isDemoMode()) {
+                // Demo mode: use file-based authentication
+                logger.info("Attempting demo authentication for: " + email);
+                authenticatedUser = demoUserService.getAuthenticatedUser(email.trim());
+                if (authenticatedUser == null) {
+                    authenticatedUser = demoUserService.findByUsername(email.trim());
+                    if (authenticatedUser != null && !demoUserService.verifyPassword(email.trim(), password)) {
+                        authenticatedUser = null; // Password doesn't match
+                    }
+                }
+                logger.info("Demo auth result: " + (authenticatedUser != null ? "success" : "failed"));
+            } else {
+                // Real mode: use database authentication
+                authenticatedUser = authService.authenticateUser(email.trim(), password);
+                logger.info("Real auth result: " + (authenticatedUser != null ? "success" : "failed"));
+            }
 
             if (authenticatedUser != null) {
                 // Login successful - create session
                 loginUser(request, response, authenticatedUser);
             } else {
                 // Authentication failed - try specific error messages
-                if (authService.isEmailAvailable(email.trim())) {
-                    // Email exists but password wrong
-                    response.sendRedirect(contextPath + "/login.html?error=invalid_password");
+                if (DemoUserService.isDemoMode()) {
+                    // Demo mode: check if user exists but password wrong
+                    if (demoUserService.findByUsername(email.trim()) != null) {
+                        response.sendRedirect(contextPath + "/login.html?error=invalid_password");
+                    } else {
+                        response.sendRedirect(contextPath + "/login.html?error=unknown_user");
+                    }
                 } else {
-                    // Email doesn't exist
-                    response.sendRedirect(contextPath + "/login.html?error=unknown_user");
+                    if (authService.isEmailAvailable(email.trim())) {
+                        // Email exists but password wrong
+                        response.sendRedirect(contextPath + "/login.html?error=invalid_password");
+                    } else {
+                        // Email doesn't exist
+                        response.sendRedirect(contextPath + "/login.html?error=unknown_user");
+                    }
                 }
             }
 

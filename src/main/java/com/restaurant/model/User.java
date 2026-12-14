@@ -167,6 +167,23 @@ public class User {
     }
 
     /**
+     * Get username for demo authentication.
+     * Demonstrates: Getter for username field
+     */
+    public String getUsername() {
+        return email;
+    }
+
+    /**
+     * Get raw password for demo authentication.
+     * Demonstrates: Getter for demo password field
+     * In production, use PasswordUtil.verifyPassword() with passwordHash
+     */
+    public String getPassword() {
+        return passwordHash;
+    }
+
+    /**
      * Get user summary for display (does NOT include password or hash).
      * Demonstrates: Method returning sanitized data for frontend
      */
