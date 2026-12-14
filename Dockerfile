@@ -30,13 +30,14 @@ RUN mvn -B package -DskipTests
 # Use Tomcat 10.1 with JDK 21 (jakarta.servlet namespace)
 FROM tomcat:10.1-jdk21
 
-# Set environment variables for database configuration
-# These will be overridden by Render/Railway environment variables at runtime
-ENV DB_HOST=localhost
-ENV DB_PORT=3306
-ENV DB_NAME=restaurant_management
-ENV DB_USERNAME=root
-ENV DB_PASSWORD=password
+# Set environment variables for database configuration.
+# Railway/Render override these at runtime via their platform environment variables.
+# DatabaseConnection.java throws a clear RuntimeException if neither production config
+# (Railway MYSQL_ vars or project DB_ vars) is complete, rather than silently
+# falling back to localhost in production.
+#
+# For local development, set DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD
+# in your shell or environment before running the container.
 
 # Disable Tomcat access log to reduce image size
 ENV TOMCAT_ACCESS_LOG_ENABLED=false
