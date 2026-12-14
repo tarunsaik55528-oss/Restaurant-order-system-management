@@ -40,7 +40,7 @@ function initAddCategoryForm() {
         };
 
         try {
-            const response = await fetch('/api/categories', {
+            const response = await fetch('/categories', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -72,7 +72,7 @@ async function loadExistingCategories() {
     if (!tbody) return;
 
     try {
-        const response = await fetch('/api/categories');
+        const response = await fetch('/categories');
         if (!response.ok) {
             throw new Error('Failed to load categories');
         }
@@ -147,7 +147,7 @@ async function loadExistingCategories() {
 function toggleCategory(categoryId, currentlyActive) {
     const newStatus = !currentlyActive;
 
-    fetch(`/api/categories/${categoryId}/toggle`, {
+    fetch(`/categories/${categoryId}/toggle`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function() {
      */
     async function loadCategories() {
         try {
-            const response = await fetch('/api/categories');
+            const response = await fetch('/categories');
             if (!response.ok) {
                 console.error('Failed to load categories');
                 return;
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function() {
         showLoadingState();
 
         try {
-            const url = new URL('/api/menu', window.location.origin);
+            const url = new URL('/menu', window.location.origin);
             // Don't add search/category params here - let the servlet handle them
             const response = await fetch(url);
 
@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const foodPrice = parseFloat(button.dataset.foodPrice);
 
         try {
-            const response = await fetch('/api/cart/add', {
+            const response = await fetch('/cart/add', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', function() {
         showLoadingState();
 
         try {
-            const url = new URL('/api/menu', window.location.origin);
+            const url = new URL('/menu', window.location.origin);
             if (categoryId && categoryId !== -1) {
                 url.searchParams.set('categoryId', categoryId);
             }
@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', function() {
             showLoadingState();
 
             try {
-                const url = new URL('/api/menu', window.location.origin);
+                const url = new URL('/menu', window.location.origin);
                 url.searchParams.set('search', keyword);
                 url.searchParams.set('action', 'search');
 
@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded', function() {
      */
     function updateCartCount() {
         try {
-            const response = await fetch('/api/cart');
+            const response = await fetch('/cart');
             if (response.ok) {
                 const cartData = await response.json();
                 const count = cartData.totalItems || 0;

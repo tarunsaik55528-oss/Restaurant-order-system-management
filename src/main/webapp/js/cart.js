@@ -7,10 +7,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     /**
      * Load cart from session and display items.
+     * Uses /cart servlet mapping (not /api/cart) per web.xml servlet config.
      */
     async function loadCart() {
         try {
-            const response = await fetch('/api/cart');
+            const response = await fetch('/cart');
             if (!response.ok) {
                 throw new Error('Failed to load cart');
             }
@@ -126,7 +127,7 @@ document.addEventListener('DOMContentLoaded', function() {
      */
     async function updateQuantity(foodId, quantity) {
         try {
-            const response = await fetch('/api/cart/update', {
+            const response = await fetch('/cart/update', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -156,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function() {
      */
     async function removeItem(foodId) {
         try {
-            const response = await fetch('/api/cart/remove', {
+            const response = await fetch('/cart/remove', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -189,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         try {
-            const response = await fetch('/api/cart/clear', {
+            const response = await fetch('/cart/clear', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

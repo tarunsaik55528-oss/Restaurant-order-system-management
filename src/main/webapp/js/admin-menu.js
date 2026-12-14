@@ -20,7 +20,7 @@ function initCategorySelector() {
     if (!categorySelect) return;
 
     // Fetch categories from API
-    fetch('/api/categories')
+    fetch('/categories')
         .then(response => response.json())
         .then(categories => {
             categories.forEach(category => {
@@ -62,7 +62,7 @@ function initAddItemForm() {
         }
 
         try {
-            const response = await fetch('/api/menu/add', {
+            const response = await fetch('/menu/add', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -96,7 +96,7 @@ async function loadExistingItems() {
     if (!tbody) return;
 
     try {
-        const response = await fetch('/api/menu');
+        const response = await fetch('/menu');
         if (!response.ok) {
             throw new Error('Failed to load menu items');
         }
@@ -181,7 +181,7 @@ function deleteItem(foodId) {
         return;
     }
 
-    fetch(`/api/menu/${foodId}`, {
+    fetch(`/menu/${foodId}`, {
         method: 'DELETE',
         headers: {
             'Content-Type': 'application/json',
