@@ -100,13 +100,35 @@ public class DemoDataService {
     }
 
     private static String extractJsonField(String json, String field) {
-        String pattern = "\"" + field + "\":\"";
-        int idx = json.indexOf(pattern);
-        if (idx < 0) return null;
-        int start = idx + pattern.length();
-        int end = json.indexOf('"', start);
-        if (end < 0) return null;
-        return json.substring(start, end);
+        // First try: quoted string value ("field":"value")
+        String quotedPattern = "\"" + field + "\":\"";
+        int idx = json.indexOf(quotedPattern);
+        if (idx >= 0) {
+            int start = idx + quotedPattern.length();
+            int end = json.indexOf('"', start);
+            if (end > start) {
+                return json.substring(start, end);
+            }
+        }
+
+        // Second try: unquoted boolean or value ("field": true/"field": false/"field": 123)
+        String unquotedPattern = "\"" + field + "\": ";
+        idx = json.indexOf(unquotedPattern);
+        if (idx >= 0) {
+            int start = idx + unquotedPattern.length();
+            // Get the value until comma, space, or closing brace
+            int end = json.indexOf(",", start);
+            if (end < 0) end = json.indexOf("}", start);
+            if (end < 0) return null;
+            String value = json.substring(start, end).trim();
+            // Return boolean values as strings, numeric values as-is
+            if (value.equalsIgnoreCase("true")) return "true";
+            if (value.equalsIgnoreCase("false")) return "false";
+            // Could be a number - return as-is
+            return value;
+        }
+
+        return null;
     }
 
     /**
