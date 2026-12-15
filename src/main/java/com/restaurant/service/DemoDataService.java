@@ -100,35 +100,34 @@ public class DemoDataService {
     }
 
     private static String extractJsonField(String json, String field) {
-        // First try: quoted string value ("field":"value")
-        String quotedPattern = "\"" + field + "\":\"";
-        int idx = json.indexOf(quotedPattern);
-        if (idx >= 0) {
-            int start = idx + quotedPattern.length();
+        String pattern = "\"" + field + "\"";
+        int idx = json.indexOf(pattern);
+        if (idx < 0) return null;
+
+        int colonIdx = json.indexOf(':', idx + pattern.length());
+        if (colonIdx < 0) return null;
+
+        // Skip whitespace after colon
+        int start = colonIdx + 1;
+        while (start < json.length() && Character.isWhitespace(json.charAt(start))) {
+            start++;
+        }
+        if (start >= json.length()) return null;
+
+        if (json.charAt(start) == '"') {
+            // Quoted string
+            start++;
             int end = json.indexOf('"', start);
-            if (end > start) {
-                return json.substring(start, end);
-            }
-        }
-
-        // Second try: unquoted boolean or value ("field": true/"field": false/"field": 123)
-        String unquotedPattern = "\"" + field + "\": ";
-        idx = json.indexOf(unquotedPattern);
-        if (idx >= 0) {
-            int start = idx + unquotedPattern.length();
-            // Get the value until comma, space, or closing brace
-            int end = json.indexOf(",", start);
-            if (end < 0) end = json.indexOf("}", start);
             if (end < 0) return null;
-            String value = json.substring(start, end).trim();
-            // Return boolean values as strings, numeric values as-is
-            if (value.equalsIgnoreCase("true")) return "true";
-            if (value.equalsIgnoreCase("false")) return "false";
-            // Could be a number - return as-is
-            return value;
+            return json.substring(start, end);
+        } else {
+            // Unquoted value (boolean, number)
+            int end = start;
+            while (end < json.length() && json.charAt(end) != ',' && json.charAt(end) != '}' && !Character.isWhitespace(json.charAt(end))) {
+                end++;
+            }
+            return json.substring(start, end);
         }
-
-        return null;
     }
 
     /**
@@ -211,9 +210,9 @@ public class DemoDataService {
         while (start < itemsJson.length()) {
             int objStart = itemsJson.indexOf('{', start);
             if (objStart < 0) break;
-            int objEnd = itemsJson.lastIndexOf('}', objStart);
-            if (objEnd < 0) break;
-            // Find matching closing brace (handle nested)
+
+            // Find matching closing brace
+            int objEnd = -1;
             int depth = 0;
             int pos = objStart;
             while (pos < itemsJson.length()) {
