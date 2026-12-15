@@ -2,12 +2,9 @@ package com.restaurant.service;
 
 import com.restaurant.model.User;
 import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -15,21 +12,19 @@ import java.util.logging.Logger;
 
 /**
  * Demo authentication service that reads credentials from demousers.json.
- * Used when database is unavailable or DEMO_MODE is enabled.
+ * Used when database is unavailable.
  * Does NOT modify or bypass the real UserDAO/AuthenticationService.
  * This is a completely separate authentication path.
- * Loads demousers.json as a classpath resource inside the WAR.
+ * Loads demousers.json as a classpath resource inside the WAR only.
+ * NO filesystem fallback - strictly classpath resource.
  */
 public class DemoUserService {
 
     private static final Logger logger = Logger.getLogger(DemoUserService.class.getName());
-    private static final String DEMO_USERS_FILE = "demousers.json";
+    private static final String DEMO_USERS_FILE = "demo/demousers.json";
     private static DemoUserService instance;
 
-    // DEMO MODE SWITCH - single configuration location
-    public static final boolean DEMO_MODE = "true".equals(System.getProperty("demo.mode"));
-
-    // Public constructor - no longer private
+    // Public constructor
     public DemoUserService() {}
 
     /** Singleton access */
@@ -41,28 +36,19 @@ public class DemoUserService {
     }
 
     /**
-     * Load demo users from demousers.json resource (classpath).
-     * Returns a list of User objects, or empty list if file not found.
-     * The file must be packaged inside the WAR under WebContent/META-INF/resources/
-     * or src/main/resources/ and will be accessed via classpath.
+     * Load demo users from demousers.json resource (classpath only).
+     * The file must be packaged inside the WAR at WEB-INF/classes/demo/demousers.json
+     * and accessed via getResourceAsStream. No filesystem fallback.
      */
     public List<User> loadDemoUsers() {
         List<User> users = new ArrayList<>();
-        // Try classpath resource first (works inside WAR)
-        InputStream is = getClass().getClassLoader().getResourceAsStream(DEMO_USERS_FILE);
-        if (is == null) {
-            // Fall back to file system location (project root)
-            java.io.File file = new java.io.File(DEMO_USERS_FILE);
-            if (file.exists()) {
-                try (FileInputStream fis = new FileInputStream(file)) {
-                    is = fis;
-                } catch (IOException e) {
-                    logger.log(Level.WARNING, "Failed to open demousers.json", e);
-                    is = null;
-                }
+        InputStream is = null;
+        try {
+            is = getClass().getClassLoader().getResourceAsStream("demo/demousers.json");
+            if (is == null) {
+                logger.warning("Could not find demousers.json on classpath");
+                return users;
             }
-        }
-        if (is != null) {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
                 StringBuilder content = new StringBuilder();
                 String line;
@@ -70,8 +56,12 @@ public class DemoUserService {
                     content.append(line).append("\n");
                 }
                 parseJsonUsers(content.toString(), users);
-            } catch (IOException e) {
-                logger.log(Level.WARNING, "Failed to read demousers.json", e);
+            }
+        } catch (IOException e) {
+            logger.log(Level.WARNING, "Failed to read demousers.json", e);
+        } finally {
+            if (is != null) {
+                try { is.close(); } catch (IOException ignore) {}
             }
         }
         return users;
@@ -113,8 +103,6 @@ public class DemoUserService {
             user.setName(extractJsonString(userStr, "name"));
             // Extract email
             user.setEmail(extractJsonString(userStr, "email"));
-            // Extract password
-            user.setPasswordHash(extractJsonString(userStr, "password"));
             // Extract role
             user.setRole(extractJsonString(userStr, "role"));
             if (user.getName() != null && !user.getName().isEmpty()) {
@@ -216,12 +204,5 @@ public class DemoUserService {
             case "KITCHEN": return 3;
             default: return 0;
         }
-    }
-
-    /**
-     * Check if demo mode is enabled.
-     */
-    public static boolean isDemoMode() {
-        return DEMO_MODE;
     }
 }

@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function() {
      */
     async function loadCategories() {
         try {
-            const response = await fetch('/categories');
+            const response = await fetch('/demo/categories');
             if (!response.ok) {
                 console.error('Failed to load categories');
                 return;
@@ -33,11 +33,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 const listItem = document.createElement('li');
                 const link = document.createElement('a');
                 link.className = 'dropdown-item';
-                link.dataset.category = category.categoryId;
+                link.dataset.category = category.id;
                 link.textContent = category.name;
                 link.addEventListener('click', function(e) {
                     e.preventDefault();
-                    filterByCategory(category.categoryId, category.name);
+                    filterByCategory(category.id, category.name);
                     // Update active state
                     document.querySelectorAll('#categoryFilter .dropdown-item').forEach(el => {
                         el.classList.remove('active');
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function() {
         showLoadingState();
 
         try {
-            const url = new URL('/menu', window.location.origin);
+            const url = new URL('/demo/menu', window.location.origin);
             // Don't add search/category params here - let the servlet handle them
             const response = await fetch(url);
 
@@ -99,40 +99,37 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Group items by category for display
+        // Display items in grid
         let html = '';
         items.forEach(item => {
-            const isAvailable = item.available;
+            const isAvailable = item.available === 'true' || item.available === true;
             const htmlClass = isAvailable ? '' : 'unavailable';
 
             html += `
                 <div class="col ${htmlClass}">
                     <div class="card h-100">
-                        <!-- Image placeholder -->
+                        <!-- Image -->
                         <div class="card-img-wrapper position-relative">
-                            <img src="${item.imageUrl || 'https://via.placeholder.com/300x200/cccccc/666666?text=No+Image'}"
-                                 class="card-img-top" alt="${item.foodName}">
+                            <img src="${item.image || 'images/placeholder-food.png'}"
+                                 class="card-img-top" alt="${item.name}">
                             <%-- Availability badge --%>
                             ${!isAvailable ? '<div class="position-absolute top-0 start-0 m-2 bg-danger text-white rounded-pill px-2 py-1 small">Unavailable</div>' : ''}
                         </div>
 
                         <div class="card-body p-3">
                             <h5 class="card-title text-truncate" style="max-height: 3.2rem;">
-                                ${item.foodName}
+                                ${item.name}
                             </h5>
                             <p class="card-text small text-truncate" style="max-height: 3.2rem;">
                                 ${item.description || 'No description available'}
                             </p>
                             <div class="d-flex justify-content-between align-items-baseline">
-                                <span class="price">₹${item.price.toFixed(2)}</span>
-                                <span class="prep-time">${item.preparationTime} min</span>
+                                <span class="price">₹${item.price}</span>
                             </div>
-                            <%-- Availability status --%>
-                            ${!isAvailable ? '<small class="text-muted">Currently unavailable</small>' : ''}
                             <%-- Add to Cart button --%>
                             <button class="btn btn-primary w-100 add-to-cart-btn"
-                                    data-food-id="${item.foodId}"
-                                    data-food-name="${item.foodName}"
+                                    data-food-id="${item.id}"
+                                    data-food-name="${item.name}"
                                     data-food-price="${item.price}"
                                     ${!isAvailable ? 'disabled' : ''}
                                     title="${!isAvailable ? 'Item is currently unavailable' : 'Add to cart'}">
@@ -175,7 +172,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const foodPrice = parseFloat(button.dataset.foodPrice);
 
         try {
-            const response = await fetch('/cart/add', {
+            const response = await fetch('/demo/cart/add', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -217,9 +214,9 @@ document.addEventListener('DOMContentLoaded', function() {
         showLoadingState();
 
         try {
-            const url = new URL('/menu', window.location.origin);
+            const url = new URL('/demo/menu', window.location.origin);
             if (categoryId && categoryId !== -1) {
-                url.searchParams.set('categoryId', categoryId);
+                url.searchParams.set('category', categoryId);
             }
 
             const response = await fetch(url);
@@ -265,9 +262,8 @@ document.addEventListener('DOMContentLoaded', function() {
             showLoadingState();
 
             try {
-                const url = new URL('/menu', window.location.origin);
+                const url = new URL('/demo/menu', window.location.origin);
                 url.searchParams.set('search', keyword);
-                url.searchParams.set('action', 'search');
 
                 const response = await fetch(url);
 
@@ -291,7 +287,7 @@ document.addEventListener('DOMContentLoaded', function() {
      */
     function updateCartCount() {
         try {
-            const response = await fetch('/cart');
+            const response = await fetch('/demo/cart');
             if (response.ok) {
                 const cartData = await response.json();
                 const count = cartData.totalItems || 0;
