@@ -14,16 +14,22 @@ document.addEventListener('DOMContentLoaded', function() {
      * Load categories from the server and populate the filter dropdown.
      */
     async function loadCategories() {
+        console.log("MENU: requesting /demo/categories");
         try {
             const response = await fetch('/demo/categories');
+            console.log("MENU: categories response status", response.status);
             if (!response.ok) {
                 console.error('Failed to load categories');
                 return;
             }
             const categories = await response.json();
+            console.log("MENU: categories parsed", categories.length);
 
             const categoryFilter = document.getElementById('categoryFilter');
-            if (!categoryFilter) return;
+            if (!categoryFilter) {
+                console.error("MENU: categoryFilter element not found!");
+                return;
+            }
 
             // Clear existing categories (keep "All" item)
             categoryFilter.innerHTML = '<li><a class="dropdown-item active" data-category="all">All Items</a></li>';
@@ -56,6 +62,7 @@ document.addEventListener('DOMContentLoaded', function() {
      * Load the menu from the server.
      */
     async function loadMenu() {
+        console.log("MENU: requesting /demo/menu");
         showLoadingState();
 
         try {
@@ -63,18 +70,23 @@ document.addEventListener('DOMContentLoaded', function() {
             // Don't add search/category params here - let the servlet handle them
             const response = await fetch(url);
 
+            console.log("MENU: response status", response.status);
+            console.log("MENU: response type", response.headers.get("content-type"));
+
             if (!response.ok) {
-                throw new Error('Failed to load menu');
+                throw new Error('Failed to load menu: ' + response.status);
             }
 
             const menuItems = await response.json();
+            console.log("MENU: parsed data", menuItems);
+            console.log("MENU: item count", menuItems.length);
             displayMenuItems(menuItems);
 
             // Update cart count from session
             updateCartCount();
 
         } catch (error) {
-            console.error('Error loading menu:', error);
+            console.error("MENU LOAD FAILED", error);
             showErrorState(error.message);
         }
     }
@@ -373,6 +385,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Initialize
+    console.log("MENU: script loaded, DOMContentLoaded");
     loadCategories();
     loadMenu();
 
