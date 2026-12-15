@@ -48,26 +48,44 @@
     </nav>
 
     <!-- Cinematic Hero Section -->
-    <header class="cinematic-hero">
+    <header class="cinematic-hero" id="hero">
         <div class="hero-backdrop"></div>
         <div class="container position-relative z-2">
             <div class="row align-items-center min-vh-100 py-5">
-                <div class="col-lg-7">
+                <div class="col-lg-6 hero-copy">
                     <div class="hero-badge mb-3">
                         <span>✦ Award-Winning Culinary Craft</span>
                     </div>
-                    <h1 class="cinematic-title">Savor Every Moment<span class="accent">.</span></h1>
-                    <p class="cinematic-subtitle">Immerse your senses in artisanal gastronomy. Crafted with passion, delivered with precision, and designed for unforgettable dining.</p>
+                    <h1 class="cinematic-title">Hungry Hub<span class="accent">.</span></h1>
+                    <p class="hero-tagline">Where Hunger Meets Happiness</p>
+                    <p class="cinematic-subtitle">Double smashed beef, melted aged cheddar and a golden sesame brioche — grilled to order and delivered hot, fast and exactly as it should taste.</p>
                     <div class="hero-actions d-flex flex-wrap gap-3 mt-4">
-                        <a href="menu.html" class="btn btn-cinematic-primary">Explore Menu</a>
-                        <a href="register.html" class="btn btn-cinematic-outline">Order Online</a>
+                        <a href="menu.html" class="btn btn-cinematic-primary">Order Now</a>
+                        <a href="#featured" class="btn btn-cinematic-outline">Explore Menu</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div><strong>4.9</strong><span>Rating</span></div>
+                        <div><strong>25 min</strong><span>Avg. delivery</span></div>
+                        <div><strong>100%</strong><span>Fresh beef</span></div>
                     </div>
                 </div>
-                <div class="col-lg-5 text-center position-relative">
-                    <!-- Interactive 3D Hero Plate -->
-                    <div class="hero-3d-plate" role="region" aria-label="Interactive signature dish preview">
-                        <div class="hero-3d-plate-inner"></div>
-                        <div class="hero-food-badge">Signature Truffle Burger • ₹340</div>
+                <div class="col-lg-6 hero-visual-col">
+                    <!-- Hero burger: uploaded photo, CSS 3D mouse parallax -->
+                    <div class="hero-burger-stage" id="heroBurgerStage">
+                        <div class="hero-glow" aria-hidden="true"></div>
+                        <div class="hero-burger-tilt" id="heroBurgerTilt">
+                            <div class="hero-burger-float">
+                                <img class="hero-burger-img" src="images/hero-burger.png"
+                                     alt="Hungry Hub double cheeseburger — golden sesame bun, double beef patty, melted cheese, tomato and lettuce"
+                                     width="440" height="393" fetchpriority="high">
+                            </div>
+                        </div>
+                        <div class="hero-burger-shadow" aria-hidden="true"></div>
+                        <div class="hero-particle p1" aria-hidden="true"></div>
+                        <div class="hero-particle p2" aria-hidden="true"></div>
+                        <div class="hero-particle p3" aria-hidden="true"></div>
+                        <div class="hero-particle p4" aria-hidden="true"></div>
+                        <div class="hero-food-badge hero-burger-badge">Double Cheeseburger • ₹340</div>
                     </div>
                 </div>
             </div>

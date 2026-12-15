@@ -169,36 +169,96 @@ body.cinematic-body {
   color: var(--color-warm-ivory);
 }
 
-/* 3D Hero Plate */
-.hero-3d-plate {
-  width: 320px;
-  height: 320px;
-  margin: 0 auto;
-  border-radius: 50%;
-  background: radial-gradient(circle, #2d263b 0%, #151321 70%, #0a0910 100%);
-  box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 2px 5px rgba(255,255,255,0.1);
+/* Hero Burger Stage — uploaded photo is the hero centerpiece */
+.hero-burger-stage {
   position: relative;
+  width: min(460px, 92vw);
+  aspect-ratio: 440 / 393;
+  margin: 0 auto;
+  filter: drop-shadow(0 20px 40px rgba(0,0,0,0.55));
   transform-style: preserve-3d;
-  transition: transform 0.1s ease-out;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow: visible;
 }
 
-.hero-3d-plate-inner {
-  width: 240px;
-  height: 240px;
-  background: radial-gradient(circle, #e85d3f 0%, #b33922 100%);
+/* Glow behind the burger */
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, rgba(232, 93, 63, 0.35) 0%, rgba(232, 93, 63, 0) 55%);
+  opacity: 0;
+  transform: translateZ(-40px);
+  pointer-events: none;
+}
+
+.hero-burger-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 22px;
+  transform: translateZ(10px);
+  will-change: transform;
+}
+
+/* Tilt wrapper driven by mouse position */
+.hero-burger-tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+/* Subtle floating animation */
+.hero-burger-float {
+  position: absolute;
+  inset: 0;
+  animation: heroFloat 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0) rotateZ(0deg); }
+  50% { transform: translateY(-12px) rotateZ(0.4deg); }
+}
+
+/* Reflection shadow beneath burger */
+.hero-burger-shadow {
+  position: absolute;
+  left: 0; right: 0; bottom: -14%;
+  height: 38px;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.45) 0%, transparent 70%);
+  filter: blur(14px);
+  transform: translateZ(-20px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Floating atmospheric particles */
+.hero-particle {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 50%;
-  box-shadow: 0 15px 35px rgba(232, 93, 63, 0.4);
-  transform: translateZ(30px);
+  pointer-events: none;
+  filter: blur(2px);
+  opacity: 0.6;
+}
+.hero-particle.p1 { width: 5px; height: 5px; top: 12%; left: -6%; animation: particleDrift 4s ease-in-out infinite alternate; }
+.hero-particle.p2 { width: 7px; height: 7px; top: 78%; right: -4%; animation: particleDrift 5.5s ease-in-out infinite alternate-reverse; }
+.hero-particle.p3 { width: 4px; height: 4px; top: 45%; right: -8%; animation: particleDrift 3.8s ease-in-out infinite alternate; }
+.hero-particle.p4 { width: 6px; height: 6px; top: 14%; right: 2%; animation: particleDrift 6s ease-in-out infinite alternate-reverse; }
+
+@keyframes particleDrift {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-20px); }
 }
 
+/* Burger price badge */
 .hero-food-badge {
   position: absolute;
-  bottom: -20px;
-  background: rgba(13, 13, 20, 0.9);
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%) translateZ(20px);
+  background: rgba(13, 13, 20, 0.92);
   border: 1px solid var(--border-glass);
   padding: 0.5rem 1.25rem;
   border-radius: 50px;
@@ -206,6 +266,12 @@ body.cinematic-body {
   font-weight: 600;
   color: var(--color-gold);
   backdrop-filter: blur(8px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+}
+
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0) rotateZ(0deg); }
+  50% { transform: translateY(-12px) rotateZ(0.4deg); }
 }
 
 /* ===============================================================

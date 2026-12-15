@@ -10,42 +10,74 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 /**
- * Initialize 3D Hero Plate Parallax
+ * Initialize 3D Hero Burger Parallax
+ * Targets ONLY #heroBurgerTilt (never the image or float wrapper).
  */
 function init3DHero() {
-    const plate = document.querySelector('.hero-3d-plate');
-    if (!plate) return;
+    const tilt = document.getElementById('heroBurgerTilt');
+    const stage = document.getElementById('heroBurgerStage');
+    const hero = document.getElementById('hero');
+    if (!tilt || !stage || !hero) return;
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Mobile: reduced magnitude, otherwise full desktop magnitude.
+    const isMobile = window.matchMedia('(max-width: 640px)').matches;
+    const maxRotateY = isMobile ? 4 : 8;
+    const maxRotateX = isMobile ? 3 : 6;
 
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
     let currentY = 0;
     const friction = 0.08;
+    let rafId = null;
 
-    document.addEventListener('mousemove', (e) => {
-        const x = (e.clientX / window.innerWidth - 0.5) * 2;
-        const y = (e.clientY / window.innerHeight - 0.5) * 2;
-        targetX = y * 15;
-        targetY = -x * 25;
-    });
+    function applyTransform() {
+        tilt.style.transform =
+            `perspective(1000px) rotateX(${currentX.toFixed(2)}deg) rotateY(${currentY.toFixed(2)}deg)`;
+    }
 
     function animate() {
         currentX += (targetX - currentX) * friction;
         currentY += (targetY - currentY) * friction;
-        const rotateX = 10 + currentX;
-        plate.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${currentY}deg)`;
-        requestAnimationFrame(animate);
+        applyTransform();
+        if (Math.abs(targetX - currentX) > 0.05 || Math.abs(targetY - currentY) > 0.05) {
+            rafId = requestAnimationFrame(animate);
+        } else {
+            currentX = targetX;
+            currentY = targetY;
+            applyTransform();
+            rafId = null;
+        }
     }
-    animate();
 
-    plate.addEventListener('click', () => {
-        plate.style.transform += ' scale(1.05)';
-        setTimeout(() => {
-            plate.style.transform = plate.style.transform.replace(' scale(1.05)', '');
-        }, 200);
+    function kick() {
+        if (!rafId) rafId = requestAnimationFrame(animate);
+    }
+
+    document.addEventListener('mousemove', (e) => {
+        // Only respond while pointer is over the hero section.
+        const rect = hero.getBoundingClientRect();
+        if (e.clientY < rect.top || e.clientY > rect.bottom) {
+            resetTilt();
+            return;
+        }
+        const x = (e.clientX / window.innerWidth - 0.5) * 2;
+        const y = (e.clientY / window.innerHeight - 0.5) * 2;
+        targetY = x * maxRotateY;
+        targetX = -y * maxRotateX;
+        kick();
     });
+
+    function resetTilt() {
+        targetX = 0;
+        targetY = 0;
+        kick();
+    }
+
+    hero.addEventListener('mouseleave', resetTilt);
+    stage.addEventListener('mouseleave', resetTilt);
 }
 
 /**
