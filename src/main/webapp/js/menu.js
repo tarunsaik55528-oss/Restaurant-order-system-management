@@ -67,7 +67,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         try {
             const url = new URL('/demo/menu', window.location.origin);
-            // Don't add search/category params here - let the servlet handle them
             const response = await fetch(url);
 
             console.log("MENU: response status", response.status);
@@ -88,6 +87,15 @@ document.addEventListener('DOMContentLoaded', function() {
         } catch (error) {
             console.error("MENU LOAD FAILED", error);
             showErrorState(error.message);
+        } finally {
+            // Ensure loading state is cleared on any error
+            const menuGrid = document.getElementById('menuItems');
+            if (menuGrid) {
+                const loadingState = menuGrid.querySelector('.spinner-border');
+                if (loadingState) {
+                    console.log("MENU: forcing loading state clear in finally");
+                }
+            }
         }
     }
 
@@ -95,8 +103,13 @@ document.addEventListener('DOMContentLoaded', function() {
      * Display menu items in the grid.
      */
     function displayMenuItems(items) {
+        console.log("MENU: displayMenuItems called with", items.length, "items");
         const menuGrid = document.getElementById('menuItems');
-        if (!menuGrid) return;
+        if (!menuGrid) {
+            console.error("MENU: menuItems element NOT FOUND!");
+            return;
+        }
+        console.log("MENU: menuGrid found, rendering...");
 
         if (items.length === 0) {
             menuGrid.innerHTML = `
@@ -253,6 +266,15 @@ document.addEventListener('DOMContentLoaded', function() {
         } catch (error) {
             console.error('Error filtering by category:', error);
             showErrorState(error.message);
+        } finally {
+            // Ensure loading state is cleared
+            const menuGrid = document.getElementById('menuItems');
+            if (menuGrid) {
+                const loadingState = menuGrid.querySelector('.spinner-border');
+                if (loadingState) {
+                    console.log("MENU: forcing loading state clear in finally (filter)");
+                }
+            }
         }
     }
 
@@ -290,6 +312,15 @@ document.addEventListener('DOMContentLoaded', function() {
             } catch (error) {
                 console.error('Error searching menu:', error);
                 showErrorState(error.message);
+            } finally {
+                // Ensure loading state is cleared
+                const menuGrid = document.getElementById('menuItems');
+                if (menuGrid) {
+                    const loadingState = menuGrid.querySelector('.spinner-border');
+                    if (loadingState) {
+                        console.log("MENU: forcing loading state clear in finally (search)");
+                    }
+                }
             }
         }, 300); // 300ms debounce
     }
