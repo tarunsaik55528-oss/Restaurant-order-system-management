@@ -51,6 +51,11 @@ public class AuthenticationFilter implements Filter {
 
             if (isApiRequest) {
                 // API request without login - return 401 Unauthorized
+                // Allow demo-auth endpoint
+                if (requestUri.equals(contextPath + "/demo-auth") || requestUri.equals("/demo-auth")) {
+                    filterChain.doFilter(servletRequest, servletResponse);
+                    return;
+                }
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.setContentType("application/json");
                 String errorJson = "{\"success\": false, \"message\": \"Unauthenticated\"}";
@@ -58,10 +63,36 @@ public class AuthenticationFilter implements Filter {
                 return;
             } else {
                 // HTML page without login - redirect to login
-                // Allow /auth endpoint so unauthenticated users can login/register via JSON
-                if (!requestUri.startsWith("/login.html") && !requestUri.startsWith("/register.html")
-                        && !requestUri.startsWith("/index.html") && !requestUri.equals("/")
-                        && !requestUri.startsWith("/auth")) {
+                // Public paths that don't require authentication
+                boolean isPublicPath = requestUri.equals(contextPath + "/")
+                        || requestUri.equals(contextPath + "/index.html")
+                        || requestUri.equals("/index.html")
+                        || requestUri.equals(contextPath + "/login.html")
+                        || requestUri.equals("/login.html")
+                        || requestUri.equals(contextPath + "/register.html")
+                        || requestUri.equals("/register.html")
+                        || requestUri.equals(contextPath + "/menu.html")
+                        || requestUri.equals("/menu.html")
+                        || requestUri.equals(contextPath + "/cart.html")
+                        || requestUri.equals("/cart.html")
+                        || requestUri.startsWith(contextPath + "/css/")
+                        || requestUri.startsWith("/css/")
+                        || requestUri.startsWith(contextPath + "/js/")
+                        || requestUri.startsWith("/js/")
+                        || requestUri.startsWith(contextPath + "/images/")
+                        || requestUri.startsWith("/images/")
+                        || requestUri.startsWith(contextPath + "/categories")
+                        || requestUri.startsWith("/categories")
+                        || requestUri.startsWith(contextPath + "/menu")
+                        || requestUri.startsWith("/menu")
+                        || requestUri.startsWith(contextPath + "/cart")
+                        || requestUri.startsWith("/cart")
+                        || requestUri.startsWith(contextPath + "/demo-auth")
+                        || requestUri.startsWith("/demo-auth")
+                        || requestUri.startsWith(contextPath + "/logout")
+                        || requestUri.startsWith("/logout");
+
+                if (!isPublicPath) {
                     response.sendRedirect(contextPath + "/login.html?error=unauthenticated");
                     return;
                 }
