@@ -201,6 +201,9 @@ function togglePasswordVisibility(inputId, buttonId) {
  * Initialize form event listeners.
  */
 document.addEventListener('DOMContentLoaded', function() {
+    // Check session authentication status on page load (for homepage auto-detection)
+    checkSessionStatusOnLoad();
+
     // Login form
     const loginForm = document.getElementById('loginForm');
     if (loginForm) {
@@ -260,4 +263,68 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     }
+
+    // Explore Menu click handler
+    const exploreLinks = document.querySelectorAll('a[href="menu.html"]');
+    exploreLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            // Allow menu.html navigation
+        });
+    });
 });
+
+/**
+ * Check session authentication status on page load.
+ * Calls /demo-auth with no body to trigger session check via doGet.
+ */
+async function checkSessionStatusOnLoad() {
+    try {
+        const url = '/demo-auth';
+
+        const response = await fetch(url, {method: 'GET'});
+        const text = await response.text();
+        let result;
+        try {
+            result = JSON.parse(text);
+        } catch (e) {
+            return; // not JSON, ignore
+        }
+
+        if (result && result.authenticated && result.user) {
+            // User is authenticated - update the UI
+            showAuthenticatedUser(result.user);
+        }
+    } catch (error) {
+        console.error('Session check failed:', error);
+    }
+}
+
+/**
+ * Show authenticated user in the navbar/header.
+ * Updates login/register links to show user name and logout/profile.
+ */
+function showAuthenticatedUser(user) {
+    // Hide login/register links, show user name and profile
+    const navLinks = document.querySelectorAll('.btn-nav-login, .nav-link.btn-nav-order');
+    navLinks.forEach(link => {
+        link.style.display = 'none';
+    });
+
+    // Show user greeting
+    const userGreeting = document.getElementById('userGreeting');
+    if (userGreeting) {
+        userGreeting.innerHTML = `Hi, ${user.name || 'User'}`;
+    }
+
+    // Show profile/logout area
+    const profileArea = document.getElementById('profileArea');
+    if (profileArea) {
+        profileArea.style.display = 'block';
+    }
+
+    // Show Explore Menu links
+    const exploreLinks = document.querySelectorAll('a[href="menu.html"]');
+    exploreLinks.forEach(link => {
+        link.style.display = 'block';
+    });
+}

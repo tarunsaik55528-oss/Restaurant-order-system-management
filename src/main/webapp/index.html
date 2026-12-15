@@ -36,12 +36,13 @@
                     <li class="nav-item">
                         <a class="nav-link" href="about.html">About</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link btn-nav-login" href="login.html">Login</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link btn-nav-order" href="register.html">Get Started</a>
-                    </li>
+                    <!-- User auth state is dynamically shown/hidden by auth.js -->
+                    <!-- Login/Register links: hidden when authenticated, visible when logged out -->
+                    <li class="nav-item btn-nav-login" style="display:none;"><a class="nav-link" href="login.html">Login</a></li>
+                    <li class="nav-item btn-nav-order" style="display:none;"><a class="nav-link" href="register.html">Get Started</a></li>
+                    <!-- Authenticated user display (shown by auth.js) -->
+                    <li class="nav-item" id="userGreeting" style="display:none; align-self:center;">Hi, <span></span></li>
+                    <li class="nav-item" id="profileArea" style="display:none;"><a class="nav-link" href="javascript:void(0);" onclick="logoutUser()">Logout</a></li>
                 </ul>
             </div>
         </div>

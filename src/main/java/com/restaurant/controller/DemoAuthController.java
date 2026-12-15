@@ -85,11 +85,20 @@ public class DemoAuthController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        // GET is not supported for demo login - only POST accepts credentials.
+        // GET: check session authentication status (for homepage auto-detection)
+        HttpSession session = request.getSession(false);
+        boolean authenticated = session != null && session.getAttribute("loggedInUser") != null;
+        String role = session != null ? (String) session.getAttribute("userRole") : null;
+        String name = session != null ? (String) session.getAttribute("name") : null;
+
         response.setContentType("application/json;charset=UTF-8");
-        response.setStatus(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+        response.setCharacterEncoding("UTF-8");
         PrintWriter out = response.getWriter();
-        out.print("{\"success\":false,\"message\":\"Use POST /demo-auth with email and password\"}");
+        if (authenticated) {
+            out.print("{\"authenticated\":true,\"user\":{\"name\":\"" + name + "\",\"email\":\"\"," + "\"role\":\"" + role + "\"}}");
+        } else {
+            out.print("{\"authenticated\":false}");
+        }
         out.flush();
     }
 
