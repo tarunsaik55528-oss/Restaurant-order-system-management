@@ -1,0 +1,7 @@
+{
+  "users": [
+    {"name":"Nitesh","email":"nitesh@demo.local","password":"Nitesh@123","role":"CUSTOMER"},
+    {"name":"Tarun","email":"tarun@demo.local","password":"Tarun@123","role":"ADMIN"},
+    {"name":"Prasanth","email":"prasanth@demo.local","password":"Prasanth@123","role":"KITCHEN"}
+  ]
+}

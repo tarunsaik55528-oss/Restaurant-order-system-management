@@ -1,0 +1,304 @@
+{
+  "menuItems": [
+    {
+      "id": 1,
+      "categoryId": "burgers",
+      "name": "Classic Double Cheese Burger",
+      "description": "Two premium beef patties with melted cheddar, fresh lettuce, tomatoes, pickles and signature sauce on a toasted brioche bun.",
+      "price": 249,
+      "image": "classic-double-cheeseburger.png",
+      "available": true,
+      "featured": true
+    },
+    {
+      "id": 2,
+      "categoryId": "burgers",
+      "name": "Smoky BBQ Beef Burger",
+      "description": "Beef patty with smoky BBQ sauce, crispy onions, cheddar cheese and jalapeños on a sesame seed bun.",
+      "price": 279,
+      "image": "bbq-beef-burger.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 3,
+      "categoryId": "burgers",
+      "name": "Crispy Chicken Burger",
+      "description": "Golden fried chicken patty with lettuce, tomatoes, mayo and spicy sauce on a potato bun.",
+      "price": 229,
+      "image": "crispy-chicken-burger.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 4,
+      "categoryId": "burgers",
+      "name": "Spicy Jalapeño Burger",
+      "description": "Beef patty with jalapeños, pepper jack cheese, lettuce, tomatoes and spicy mayo on a ciabatta bun.",
+      "price": 259,
+      "image": "spicy-jalapeno-burger.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 5,
+      "categoryId": "burgers",
+      "name": "Hungry Hub Special Burger",
+      "description": "Premium beef patty, aged cheddar, caramelized onions, mushrooms and secret house sauce on a brioche bun.",
+      "price": 299,
+      "image": "hungry-hub-special-burger.png",
+      "available": true,
+      "featured": true
+    },
+    {
+      "id": 6,
+      "categoryId": "pizza",
+      "name": "Margherita Pizza",
+      "description": "Fresh mozzarella, San Marzano tomatoes, basil and extra-virgin olive oil on a hand-tossed crust.",
+      "price": 199,
+      "image": "margherita-pizza.png",
+      "available": true,
+      "featured": true
+    },
+    {
+      "id": 7,
+      "categoryId": "pizza",
+      "name": "Farmhouse Pizza",
+      "description": "Tomato sauce, mozzarella, bell peppers, red onions, black olives and feta cheese on a thin crust.",
+      "price": 249,
+      "image": "farmhouse-pizza.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 8,
+      "categoryId": "pizza",
+      "name": "Chicken Pepperoni Pizza",
+      "description": "Spicy pepperoni, mozzarella, red onions and black olives on a classic crust.",
+      "price": 299,
+      "image": "chicken-pepperoni-pizza.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 9,
+      "categoryId": "pizza",
+      "name": "BBQ Chicken Pizza",
+      "description": "Grilled chicken, BBQ sauce, red onions, cilantro and mozzarella on a smoked crust.",
+      "price": 299,
+      "image": "bbq-chicken-pizza.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 10,
+      "categoryId": "pizza",
+      "name": "Loaded Cheese Pizza",
+      "description": "Triple cheese blend (mozzarella, cheddar, parmesan), bacon bits and garlic butter crust.",
+      "price": 269,
+      "image": "loaded-cheese-pizza.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 11,
+      "categoryId": "fire-grill",
+      "name": "Grilled Chicken",
+      "description": "Marinated grilled chicken breast with lemon herb seasoning, served with seasonal vegetables.",
+      "price": 279,
+      "image": "grilled-chicken.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 12,
+      "categoryId": "fire-grill",
+      "name": "Peri Peri Chicken",
+      "description": "Spicy peri peri marinated chicken with grilled peppers and onions.",
+      "price": 289,
+      "image": "peri-chicken.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 13,
+      "categoryId": "fire-grill",
+      "name": "Chicken Tikka",
+      "description": "Tandoori-spiced grilled chicken tikka with mint chutney and salad.",
+      "price": 249,
+      "image": "chicken-tikka.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 14,
+      "categoryId": "fire-grill",
+      "name": "Smoky Chicken Wings",
+      "description": "Jerk-spiced chicken wings with celery and carrot sticks and ranch dip.",
+      "price": 229,
+      "image": "chicken-wings.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 15,
+      "categoryId": "fire-grill",
+      "name": "BBQ Chicken Platter",
+      "description": "Grilled chicken quarter, BBQ ribs, coleslaw, corn on the cob and baked potato.",
+      "price": 349,
+      "image": "bbq-chicken-platter.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 16,
+      "categoryId": "sides",
+      "name": "Classic French Fries",
+      "description": "Golden crispy fries with sea salt, served with ketchup and mayo dip.",
+      "price": 99,
+      "image": "french-fries.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 17,
+      "categoryId": "sides",
+      "name": "Peri Peri Fries",
+      "description": "Seasoned fries with peri peri spice blend, served with peri peri dip.",
+      "price": 129,
+      "image": "peri-fries.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 18,
+      "categoryId": "sides",
+      "name": "Loaded Cheese Fries",
+      "description": "French fries with melted cheddar, bacon bits and ranch dip.",
+      "price": 159,
+      "image": "loaded-cheese-fries.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 19,
+      "categoryId": "sides",
+      "name": "Crispy Chicken Strips",
+      "description": "Golden breaded chicken strips with honey mustard and ranch dip.",
+      "price": 199,
+      "image": "chicken-strips.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 20,
+      "categoryId": "sides",
+      "name": "Mozzarella Cheese Bites",
+      "description": "Deep-fried mozzarella sticks with marinara dip.",
+      "price": 179,
+      "image": "mozzarella-bites.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 21,
+      "categoryId": "biryani",
+      "name": "Chicken Biryani",
+      "description": "Aromatic basmati rice with tender chicken pieces, basmati spices, fried onions and fresh mint.",
+      "price": 249,
+      "image": "chicken-biryani.png",
+      "available": true,
+      "featured": true
+    },
+    {
+      "id": 22,
+      "categoryId": "biryani",
+      "name": "Hyderabadi Chicken Biryani",
+      "description": "Spicy Hyderabadi-style chicken biryani with caramelized onions, boiled eggs and raita.",
+      "price": 269,
+      "image": "hyderabadi-biryani.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 23,
+      "categoryId": "biryani",
+      "name": "Mutton Biryani",
+      "description": "Aromatic basmati rice with tender mutton pieces, basmati spices, fried onions and fresh mint.",
+      "price": 329,
+      "image": "mutton-biryani.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 24,
+      "categoryId": "biryani",
+      "name": "Chicken Fried Rice",
+      "description": "Stir-fried basmati rice with chicken pieces, vegetables and soy-ginger sauce.",
+      "price": 219,
+      "image": "chicken-fried-rice.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 25,
+      "categoryId": "biryani",
+      "name": "Schezwan Chicken Rice",
+      "description": "Schezwan-spiced chicken rice with vegetables and toasted cashews.",
+      "price": 239,
+      "image": "schezwan-chicken-rice.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 26,
+      "categoryId": "coolers",
+      "name": "Classic Chocolate Shake",
+      "description": "Rich chocolate ice cream blended with milk, topped with whipped cream and chocolate syrup.",
+      "price": 149,
+      "image": "chocolate-shake.png",
+      "available": true,
+      "featured": true
+    },
+    {
+      "id": 27,
+      "categoryId": "coolers",
+      "name": "Oreo Shake",
+      "description": "Vanilla ice cream blended with Oreo cookies, topped with whipped cream and Oreo crumbs.",
+      "price": 169,
+      "image": "oreo-shake.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 28,
+      "categoryId": "coolers",
+      "name": "Strawberry Shake",
+      "description": "Fresh strawberry ice cream blended with milk, topped with whipped cream and strawberry slices.",
+      "price": 149,
+      "image": "strawberry-shake.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 29,
+      "categoryId": "coolers",
+      "name": "Cold Coffee",
+      "description": "Freshly brewed cold coffee with ice cream and whipped cream.",
+      "price": 139,
+      "image": "cold-coffee.png",
+      "available": true,
+      "featured": false
+    },
+    {
+      "id": 30,
+      "categoryId": "coolers",
+      "name": "Fresh Lime Cooler",
+      "description": "Fresh lime juice with salt, saunf and mint, served over ice.",
+      "price": 99,
+      "image": "fresh-lime-cooler.png",
+      "available": true,
+      "featured": false
+    }
+  ]
+}

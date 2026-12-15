@@ -13,6 +13,7 @@ import java.util.logging.Logger;
  * Demonstrates: Filter pattern, encapsulation, methods with validation logic.
  * Protects API endpoints and web pages based on user roles.
  * Unauthenticated users receive 401, unauthorized receive 403.
+ * Demo endpoints (/demo-*) are publicly accessible for guest browsing.
  */
 public class AuthenticationFilter implements Filter {
 
@@ -51,8 +52,9 @@ public class AuthenticationFilter implements Filter {
 
             if (isApiRequest) {
                 // API request without login - return 401 Unauthorized
-                // Allow demo-auth endpoint
-                if (requestUri.equals(contextPath + "/demo-auth") || requestUri.equals("/demo-auth")) {
+                // Allow demo-auth endpoint and all /demo paths for guest browsing
+                // (demo data is file-based, no DB required)
+                if (requestUri.contains("/demo-auth") || requestUri.contains("/demo/")) {
                     filterChain.doFilter(servletRequest, servletResponse);
                     return;
                 }
@@ -64,6 +66,7 @@ public class AuthenticationFilter implements Filter {
             } else {
                 // HTML page without login - redirect to login
                 // Public paths that don't require authentication
+                // Allow all /demo paths for guest browsing (demo data is file-based, no DB required)
                 boolean isPublicPath = requestUri.equals(contextPath + "/")
                         || requestUri.equals(contextPath + "/index.html")
                         || requestUri.equals("/index.html")
@@ -87,10 +90,11 @@ public class AuthenticationFilter implements Filter {
                         || requestUri.startsWith("/menu")
                         || requestUri.startsWith(contextPath + "/cart")
                         || requestUri.startsWith("/cart")
-                        || requestUri.startsWith(contextPath + "/demo-auth")
-                        || requestUri.startsWith("/demo-auth")
-                        || requestUri.startsWith(contextPath + "/logout")
-                        || requestUri.startsWith("/logout");
+                        || requestUri.contains("/demo-auth")
+                        || requestUri.contains("/demo/categories")
+                        || requestUri.contains("/demo/menu")
+                        || requestUri.contains("/demo/cart")
+                        || requestUri.contains("/demo/orders");
 
                 if (!isPublicPath) {
                     response.sendRedirect(contextPath + "/login.html?error=unauthenticated");

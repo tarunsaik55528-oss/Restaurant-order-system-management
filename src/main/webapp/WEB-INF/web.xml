@@ -149,4 +149,35 @@
         <servlet-name>AdminOrderServlet</servlet-name>
         <url-pattern>/admin/orders</url-pattern>
     </servlet-mapping>
+
+    <servlet>
+        <servlet-name>DemoCategoryServlet</servlet-name>
+        <servlet-class>com.restaurant.controller.DemoCategoryServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DemoCategoryServlet</servlet-name>
+        <url-pattern>/demo/categories</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>DemoMenuServlet</servlet-name>
+        <servlet-class>com.restaurant.controller.DemoMenuServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DemoMenuServlet</servlet-name>
+        <url-pattern>/demo/menu</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>DemoOrderServlet</servlet-name>
+        <servlet-class>com.restaurant.service.DemoOrderService</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DemoOrderServlet</servlet-name>
+        <url-pattern>/demo/cart</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>DemoOrderServlet</servlet-name>
+        <url-pattern>/demo/orders</url-pattern>
+    </servlet-mapping>
 </web-app>

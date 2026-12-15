@@ -1,0 +1,32 @@
+[
+  {
+    "id": "burgers",
+    "name": "Signature Burgers",
+    "description": "Juicy grilled burgers layered with premium patties, melted cheese, fresh vegetables and signature sauces."
+  },
+  {
+    "id": "pizza",
+    "name": "Pizza Studio",
+    "description": "Freshly baked pizzas loaded with rich cheese, flavorful toppings and a perfectly crisp crust."
+  },
+  {
+    "id": "fire-grill",
+    "name": "Fire & Grill",
+    "description": "Smoky grilled and crispy chicken favorites prepared with bold spices and rich flavors."
+  },
+  {
+    "id": "sides",
+    "name": "Loaded Sides",
+    "description": "Crispy fries, cheesy bites, chicken strips and irresistible sides made to complete every meal."
+  },
+  {
+    "id": "biryani",
+    "name": "Biryani & Rice",
+    "description": "Aromatic rice dishes and flavorful biryanis prepared with fragrant spices and hearty ingredients."
+  },
+  {
+    "id": "coolers",
+    "name": "Coolers & Shakes",
+    "description": "Refreshing chilled beverages, creamy shakes and coolers made to pair perfectly with your meal."
+  }
+]
