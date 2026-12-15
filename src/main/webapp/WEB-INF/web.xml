@@ -168,16 +168,17 @@
         <url-pattern>/demo/menu</url-pattern>
     </servlet-mapping>
 
+    <!-- Demo Order Service (file-based, no DB) -->
     <servlet>
-        <servlet-name>DemoOrderServlet</servlet-name>
+        <servlet-name>DemoOrderService</servlet-name>
         <servlet-class>com.restaurant.service.DemoOrderService</servlet-class>
     </servlet>
     <servlet-mapping>
-        <servlet-name>DemoOrderServlet</servlet-name>
+        <servlet-name>DemoOrderService</servlet-name>
         <url-pattern>/demo/cart</url-pattern>
     </servlet-mapping>
     <servlet-mapping>
-        <servlet-name>DemoOrderServlet</servlet-name>
+        <servlet-name>DemoOrderService</servlet-name>
         <url-pattern>/demo/orders</url-pattern>
     </servlet-mapping>
 </web-app>
