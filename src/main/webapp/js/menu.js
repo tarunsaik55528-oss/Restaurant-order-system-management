@@ -2,6 +2,7 @@
 // Handles menu loading, search, category filtering, and cart operations
 
 document.addEventListener('DOMContentLoaded', function() {
+    console.log("MENU SCRIPT LOADED - DOMContentLoaded fired");
     // Cart count element
     const cartCountElement = document.getElementById('cartCount');
     const cartModalCount = document.getElementById('cartModalCount');
@@ -62,11 +63,13 @@ document.addEventListener('DOMContentLoaded', function() {
      * Load the menu from the server.
      */
     async function loadMenu() {
+        console.log("MENU: loadMenu() called");
         console.log("MENU: requesting /demo/menu");
         showLoadingState();
 
         try {
             const url = new URL('/demo/menu', window.location.origin);
+            console.log("MENU: fetch URL =", url.toString());
             const response = await fetch(url);
 
             console.log("MENU: response status", response.status);
@@ -79,10 +82,16 @@ document.addEventListener('DOMContentLoaded', function() {
             const menuItems = await response.json();
             console.log("MENU: parsed data", menuItems);
             console.log("MENU: item count", menuItems.length);
+            console.log("MENU: calling displayMenuItems...");
             displayMenuItems(menuItems);
+            console.log("MENU: displayMenuItems returned");
 
-            // Update cart count from session
-            updateCartCount();
+            // Update cart count from session - guard against missing elements
+            try {
+                updateCartCount();
+            } catch (cartError) {
+                console.warn("MENU: updateCartCount failed (non-fatal):", cartError);
+            }
 
         } catch (error) {
             console.error("MENU LOAD FAILED", error);
@@ -330,18 +339,20 @@ document.addEventListener('DOMContentLoaded', function() {
      */
     function updateCartCount() {
         try {
-            const response = await fetch('/demo/cart');
-            if (response.ok) {
-                const cartData = await response.json();
-                const count = cartData.totalItems || 0;
-
-                if (cartCountElement) {
-                    cartCountElement.textContent = count;
-                }
-                if (cartModalCount) {
-                    cartModalCount.textContent = count;
-                }
-            }
+            fetch('/demo/cart')
+                .then(response => response.json())
+                .then(data => {
+                    const count = data.totalItems || 0;
+                    if (cartCountElement) {
+                        cartCountElement.textContent = count;
+                    }
+                    if (cartModalCount) {
+                        cartModalCount.textContent = count;
+                    }
+                })
+                .catch(err => {
+                    console.error('Error updating cart count:', err);
+                });
         } catch (error) {
             console.error('Error updating cart count:', error);
         }
