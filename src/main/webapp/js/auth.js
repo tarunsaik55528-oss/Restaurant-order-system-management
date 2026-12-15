@@ -66,14 +66,14 @@ async function registerUser(name, email, password, phone, address) {
 }
 
 /**
- * Log in the user.
- * Sends POST request to /auth?action=login (AuthController)
+ * Log in the user via demo authentication.
+ * Sends POST request to /demo-auth (DemoAuthController) - file-based ONLY.
+ * Does NOT call AuthController, UserDAO, or any SQL/MySQL path.
  */
 async function loginUser(email, password) {
     const formData = {
         email: email.trim(),
-        password: password,
-        action: 'login'
+        password: password
     };
 
     const form = document.getElementById('loginForm');
@@ -83,7 +83,7 @@ async function loginUser(email, password) {
     submitBtn.disabled = true;
 
     try {
-        const response = await fetch('/auth', {
+        const response = await fetch('/demo-auth', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
@@ -92,16 +92,11 @@ async function loginUser(email, password) {
         });
 
         const text = await response.text();
-        console.log("AUTH DEBUG - status:", response.status);
-        console.log("AUTH DEBUG - content-type:", response.headers.get("content-type"));
-        console.log("AUTH DEBUG - raw response:", text);
-        console.log("AUTH DEBUG - request body was:", JSON.stringify(formData));
         let result;
         try {
             result = JSON.parse(text);
-            console.log("AUTH DEBUG - parsed result:", result);
         } catch (e) {
-            console.error("AUTH DEBUG - JSON parse failed, raw text was:", text);
+            console.error("Login JSON parse failed, raw text was:", text);
             showMessage('loginMessage', 'Server returned an unexpected response.', 'error');
             submitBtn.textContent = originalBtnText;
             submitBtn.disabled = false;
@@ -110,7 +105,6 @@ async function loginUser(email, password) {
 
         if (response.ok && result.success) {
             showMessage('loginMessage', 'Login successful!', 'success');
-            // Preserve return URL from query parameter (e.g., from checkout.html?redirect=checkout.html)
             setTimeout(() => {
                 const urlParams = new URLSearchParams(window.location.search);
                 const redirectParam = urlParams.get('redirect');
