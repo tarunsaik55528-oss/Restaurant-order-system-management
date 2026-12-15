@@ -45,7 +45,8 @@ async function registerUser(name, email, password) {
 
 /**
  * Login a user.
- * Sends POST request to /api/auth/login
+ * Sends POST request to /auth?action=login
+ * Reads response.text() first to handle HTML error pages gracefully.
  */
 async function loginUser(email, password) {
     const formData = {
@@ -54,7 +55,7 @@ async function loginUser(email, password) {
     };
 
     try {
-        const response = await fetch('/api/auth/login', {
+        const response = await fetch('/auth?action=login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -62,7 +63,16 @@ async function loginUser(email, password) {
             body: JSON.stringify(formData)
         });
 
-        const result = await response.json();
+        // Safe response handling: read text first, then parse JSON
+        const text = await response.text();
+        let result;
+        try {
+            result = JSON.parse(text);
+        } catch (e) {
+            console.error("Invalid server response:", text);
+            showMessage('loginMessage', 'Server returned an unexpected response.', 'error');
+            return false;
+        }
 
         if (response.ok && result.success) {
             // Store user info in session (handled by server via redirect)

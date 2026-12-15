@@ -3,26 +3,31 @@ package com.restaurant.controller;
 import com.restaurant.model.Customer;
 import com.restaurant.model.User;
 import com.restaurant.filter.AuthenticationFilter;
-import com.restaurant.util.DatabaseConnection;
+import com.restaurant.service.DemoUserService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Authentication Controller handling login, logout, and registration.
  * Demonstrates: Controller pattern, methods with business logic,
- * shows PreparedStatement usage, role-based access.
  * AJAX endpoints return JSON; direct browser navigation uses redirects.
+ * Supports both DEMO_MODE (file-based) and REAL_MODE (database) authentication.
  */
 public class AuthController extends HttpServlet {
 
     private com.restaurant.dao.UserDAO userDAO;
+    private DemoUserService demoUserService;
 
     @Override
     public void init() throws ServletException {
         userDAO = new com.restaurant.dao.UserDAO();
+        // Initialize demo user service - will be used when DEMO_MODE is enabled
+        demoUserService = new DemoUserService();
     }
 
     @Override
@@ -94,6 +99,51 @@ public class AuthController extends HttpServlet {
             return;
         }
 
+        // Try demo authentication first if DEMO_MODE is enabled
+        if (DemoUserService.DEMO_MODE) {
+            User demoUser = demoUserService.findByUsername(email);
+            if (demoUser != null && demoUser.getPasswordHash() != null
+                    && demoUser.getPasswordHash().equals(password)) {
+                // Demo login successful - create session
+                HttpSession session = request.getSession(true);
+                session.setAttribute("loggedInUser", demoUser);
+
+                // Set role based on demo user's role
+                AuthenticationFilter.UserRole userRole;
+                switch (demoUser.getRole()) {
+                    case "ADMIN":
+                        userRole = AuthenticationFilter.UserRole.ADMIN;
+                        break;
+                    case "KITCHEN":
+                        userRole = AuthenticationFilter.UserRole.KITCHEN;
+                        break;
+                    default:
+                        userRole = AuthenticationFilter.UserRole.CUSTOMER;
+                }
+                session.setAttribute("userRole", userRole);
+
+                // Build redirect URL based on role
+                String redirectUrl;
+                switch (userRole) {
+                    case ADMIN:
+                        redirectUrl = "admin/dashboard.html";
+                        break;
+                    case KITCHEN:
+                        redirectUrl = "kitchen/dashboard.html";
+                        break;
+                    case CUSTOMER:
+                    default:
+                        redirectUrl = "index.html";
+                }
+
+                // Return JSON with redirect info for AJAX client
+                out.print("{\"success\":true,\"message\":\"Login successful\",\"redirectUrl\":\"" + redirectUrl + "\",\"role\":\"" + demoUser.getRole() + "\",\"userId\":" + demoUser.getUserId() + "}");
+                out.flush();
+                return;
+            }
+        }
+
+        // Fall through to real database authentication
         // Authenticate user
         User user = userDAO.login(email, password);
 

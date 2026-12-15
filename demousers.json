@@ -4,21 +4,21 @@
 "name": "Nitesh",
 "username": "nitesh",
 "email": "nitesh@demo.local",
-"password_hash": "5a098288abd332f60d84cf9ab5d9910f744a973985e589a05915bd02113d8ad7",
+"password": "Nitesh@123",
 "role": "CUSTOMER"
 },
 {
 "name": "Tarun",
 "username": "tarun",
 "email": "tarun@demo.local",
-"password_hash": "ac440547fe24b19cff99f2a7505416565ab90b1cdb7a87dc707b91d1a7a0410f",
+"password": "Tarun@123",
 "role": "ADMIN"
 },
 {
 "name": "Prasanth",
 "username": "prasanth",
 "email": "prasanth@demo.local",
-"password_hash": "9fb5d7909e7b6ad6134c2822dc9df413c9066d6b873b50840cc7b53fae741ae3",
+"password": "Prasanth@123",
 "role": "KITCHEN"
 }
 ]

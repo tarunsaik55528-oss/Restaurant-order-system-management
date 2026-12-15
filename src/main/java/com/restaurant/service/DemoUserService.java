@@ -1,9 +1,14 @@
 package com.restaurant.service;
 
 import com.restaurant.model.User;
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -13,6 +18,7 @@ import java.util.logging.Logger;
  * Used when database is unavailable or DEMO_MODE is enabled.
  * Does NOT modify or bypass the real UserDAO/AuthenticationService.
  * This is a completely separate authentication path.
+ * Loads demousers.json as a classpath resource inside the WAR.
  */
 public class DemoUserService {
 
@@ -23,9 +29,10 @@ public class DemoUserService {
     // DEMO MODE SWITCH - single configuration location
     public static final boolean DEMO_MODE = "true".equals(System.getProperty("demo.mode"));
 
-    // Prevent instantiation
-    private DemoUserService() {}
+    // Public constructor - no longer private
+    public DemoUserService() {}
 
+    /** Singleton access */
     public static DemoUserService getInstance() {
         if (instance == null) {
             instance = new DemoUserService();
@@ -34,44 +41,99 @@ public class DemoUserService {
     }
 
     /**
-     * Load demo users from demousers.json resource.
-     * Returns the users list, or empty list if file not found.
+     * Load demo users from demousers.json resource (classpath).
+     * Returns a list of User objects, or empty list if file not found.
+     * The file must be packaged inside the WAR under WebContent/META-INF/resources/
+     * or src/main/resources/ and will be accessed via classpath.
      */
-    @SuppressWarnings("unchecked")
-    private List<User> loadDemoUsers() {
-        try {
-            // Try multiple locations: class path, file system, and within WAR
-            File demoFile = new File(DEMO_USERS_FILE);
-            if (!demoFile.exists()) {
-                // Try as resource on class path
-                java.net.URL resource = getClass().getClassLoader().getResource(DEMO_USERS_FILE);
-                if (resource != null) {
-                    demoFile = new File(resource.getFile());
+    public List<User> loadDemoUsers() {
+        List<User> users = new ArrayList<>();
+        // Try classpath resource first (works inside WAR)
+        InputStream is = getClass().getClassLoader().getResourceAsStream(DEMO_USERS_FILE);
+        if (is == null) {
+            // Fall back to file system location (project root)
+            java.io.File file = new java.io.File(DEMO_USERS_FILE);
+            if (file.exists()) {
+                try (FileInputStream fis = new FileInputStream(file)) {
+                    is = fis;
+                } catch (IOException e) {
+                    logger.log(Level.WARNING, "Failed to open demousers.json", e);
+                    is = null;
                 }
             }
-            if (demoFile.exists()) {
-                String content = new String(Files.readAllBytes(demoFile.toPath()));
-                // Simple JSON parsing without Jackson - manual approach
-                // Expect: {"users":[{"name":"Nitesh","username":"nitesh","email":"nitesh@demo.local","password":"Nitesh@123","role":"CUSTOMER"},...]}
-                return parseDemoUsersSimple(content);
-            }
-        } catch (Exception e) {
-            logger.log(Level.WARNING, "Failed to load demo users from " + DEMO_USERS_FILE, e);
         }
-        return List.of();
+        if (is != null) {
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+                StringBuilder content = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    content.append(line).append("\n");
+                }
+                parseJsonUsers(content.toString(), users);
+            } catch (IOException e) {
+                logger.log(Level.WARNING, "Failed to read demousers.json", e);
+            }
+        }
+        return users;
     }
 
-    /**
-     * Simple manual JSON parser for the demo users format.
-     */
-    @SuppressWarnings("unchecked")
-    private List<User> parseDemoUsersSimple(String content) {
-        // Minimal JSON parsing - extract user entries manually
-        // This is a demo-only mechanism, not a production JSON parser
-        java.util.List<User> users = new java.util.ArrayList<>();
-        // Very basic: look for "username" and "role" patterns
-        // In a real project, add Jackson dependency or use a minimal JSON library
-        return users;
+    /** Simple JSON parser for the demousers.json format. */
+    private void parseJsonUsers(String json, List<User> users) {
+        // Remove outer braces and extract users array content
+        String trimmed = json.trim();
+        if (!trimmed.startsWith("{")) return;
+
+        // Find "users": [ part
+        int usersIdx = trimmed.indexOf("\"users\"");
+        if (usersIdx < 0) return;
+
+        int arrStart = trimmed.indexOf('[', usersIdx);
+        if (arrStart < 0) return;
+
+        int depth = 0;
+        int arrEnd = arrStart;
+        for (int i = arrStart; i < trimmed.length(); i++) {
+            char c = trimmed.charAt(i);
+            if (c == '[' || c == '{') depth++;
+            else if (c == ']' || c == '}') {
+                depth--;
+                if (depth == 0) {
+                    arrEnd = i;
+                    break;
+                }
+            }
+        }
+
+        String arrayContent = trimmed.substring(arrStart + 1, arrEnd);
+        // Split by "},{" pattern for each user object
+        String[] userStrs = arrayContent.split("\\},\\s*\\{");
+        for (String userStr : userStrs) {
+            User user = new User();
+            // Extract name
+            user.setName(extractJsonString(userStr, "name"));
+            // Extract email
+            user.setEmail(extractJsonString(userStr, "email"));
+            // Extract password
+            user.setPasswordHash(extractJsonString(userStr, "password"));
+            // Extract role
+            user.setRole(extractJsonString(userStr, "role"));
+            if (user.getName() != null && !user.getName().isEmpty()) {
+                users.add(user);
+            }
+        }
+    }
+
+    private String extractJsonString(String json, String key) {
+        String pattern = "\"" + key + "\"";
+        int idx = json.indexOf(pattern);
+        if (idx < 0) return null;
+        int colonIdx = json.indexOf(':', idx + pattern.length());
+        if (colonIdx < 0) return null;
+        int valStart = json.indexOf('"', colonIdx);
+        if (valStart < 0) return null;
+        int valEnd = json.indexOf('"', valStart + 1);
+        if (valEnd < 0) return null;
+        return json.substring(valStart + 1, valEnd);
     }
 
     /**
@@ -84,20 +146,20 @@ public class DemoUserService {
         }
 
         String lookup = usernameOrEmail.trim().toLowerCase();
-
         List<User> users = loadDemoUsers();
-        for (User user : users) {
-            // Match by username or email
-            String userUsername = user.getUsername() != null ? user.getUsername().trim().toLowerCase() : "";
-            String userEmail = user.getEmail() != null ? user.getEmail().trim().toLowerCase() : "";
 
-            if (usernameOrEmail.matches("^[A-Za-z0-9_.+-]+@([a-z0-9-]+\\.)+[a-z0-9-]+$")) {
-                // Email format - match by email
+        for (User user : users) {
+            // Match by email (primary) or username
+            String userEmail = user.getEmail() != null ? user.getEmail().trim().toLowerCase() : "";
+            String userUsername = user.getUsername() != null ? user.getUsername().trim().toLowerCase() : "";
+
+            // Check if lookup looks like an email address
+            if (lookup.contains("@")) {
                 if (userEmail.equals(lookup)) {
                     return user;
                 }
             } else {
-                // Username format - match by username
+                // Username format
                 if (userUsername.equals(lookup)) {
                     return user;
                 }
@@ -109,25 +171,30 @@ public class DemoUserService {
     /**
      * Verify demo user password.
      * Returns true if password matches, false otherwise.
+     * Note: Demo passwords are stored as-is (not hashed) for simplicity.
      */
     public boolean verifyPassword(String usernameOrEmail, String password) {
         User user = findByUsername(usernameOrEmail);
         if (user == null) {
             return false;
         }
-        // For demo mode, compare passwords directly (no hashing needed for demo)
-        return user.getPassword() != null && user.getPassword().equals(password);
+        // Compare passwords directly (demo mode - no hashing needed)
+        String storedPassword = user.getPasswordHash();
+        if (storedPassword == null) {
+            return false;
+        }
+        return storedPassword.equals(password);
     }
 
     /**
      * Get the authenticated demo user's information.
      * Returns a User object with name, username, and role set.
+     * The rest of the application expects: user.getName(), user.getRole(), user.getUserId()
      */
     public User getAuthenticatedUser(String usernameOrEmail) {
         User user = findByUsername(usernameOrEmail);
         if (user != null) {
             // Return a User object with the demo user's info
-            // The rest of the application expects: user.getName(), user.getRole(), user.getUserId()
             User authenticatedUser = new User();
             authenticatedUser.setName(user.getName());
             authenticatedUser.setRole(user.getRole());
