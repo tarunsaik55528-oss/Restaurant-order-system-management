@@ -103,6 +103,9 @@ public class DemoUserService {
             user.setName(extractJsonString(userStr, "name"));
             // Extract email
             user.setEmail(extractJsonString(userStr, "email"));
+            // Extract password
+            String password = extractJsonString(userStr, "password");
+            user.setPasswordHash(password);
             // Extract role
             user.setRole(extractJsonString(userStr, "role"));
             if (user.getName() != null && !user.getName().isEmpty()) {
