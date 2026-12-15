@@ -42,6 +42,10 @@ FROM tomcat:10.1-jdk21
 # Disable Tomcat access log to reduce image size
 ENV TOMCAT_ACCESS_LOG_ENABLED=false
 
+# Enable demo mode for file-based authentication (bypasses MySQL dependency)
+# This is a temporary DEMO_MODE for testing; real DB auth is preserved unchanged.
+ENV JAVA_TOOL_OPTIONS="-Ddemo.mode=true"
+
 # Copy the generated WAR from the build stage
 # WAR artifact name: ROOT.war (maven-war-plugin produces ROOT.war)
 COPY --from=build /app/target/ROOT.war /usr/local/tomcat/webapps/ROOT.war

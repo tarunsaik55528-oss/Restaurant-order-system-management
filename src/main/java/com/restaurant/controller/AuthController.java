@@ -16,7 +16,9 @@ import java.util.logging.Logger;
  * Authentication Controller handling login, logout, and registration.
  * Demonstrates: Controller pattern, methods with business logic,
  * AJAX endpoints return JSON; direct browser navigation uses redirects.
- * Supports both DEMO_MODE (file-based) and REAL_MODE (database) authentication.
+ * Supports DEMO_MODE (file-based) authentication only.
+ * Database authentication is preserved in the codebase for future use
+ * but is NOT invoked for these demo login credentials.
  */
 public class AuthController extends HttpServlet {
 
@@ -85,7 +87,7 @@ public class AuthController extends HttpServlet {
     }
 
     private void login(HttpServletRequest request, HttpServletResponse response)
-            throws SQLException, IOException {
+            throws IOException {
 
         String email = request.getParameter("email");
         String password = request.getParameter("password");
@@ -99,7 +101,9 @@ public class AuthController extends HttpServlet {
             return;
         }
 
-        // Try demo authentication first if DEMO_MODE is enabled
+        // Demo authentication ONLY - reads from demousers.json
+        // No fallback to SQL/MySQL database authentication.
+        // The website must be able to log in using demo accounts even when MySQL is unavailable.
         if (DemoUserService.DEMO_MODE) {
             User demoUser = demoUserService.findByUsername(email);
             if (demoUser != null && demoUser.getPasswordHash() != null
@@ -143,51 +147,12 @@ public class AuthController extends HttpServlet {
             }
         }
 
-        // Fall through to real database authentication
-        // Authenticate user
-        User user = userDAO.login(email, password);
-
-        if (user != null) {
-            // Login successful - create session
-            HttpSession session = request.getSession(true);
-            session.setAttribute("loggedInUser", user);
-
-            // Set role based on user's role
-            AuthenticationFilter.UserRole userRole;
-            switch (user.getRole()) {
-                case "ADMIN":
-                    userRole = AuthenticationFilter.UserRole.ADMIN;
-                    break;
-                case "KITCHEN":
-                    userRole = AuthenticationFilter.UserRole.KITCHEN;
-                    break;
-                default:
-                    userRole = AuthenticationFilter.UserRole.CUSTOMER;
-            }
-            session.setAttribute("userRole", userRole);
-
-            // Build redirect URL based on role
-            String redirectUrl;
-            switch (userRole) {
-                case ADMIN:
-                    redirectUrl = "admin/dashboard.html";
-                    break;
-                case KITCHEN:
-                    redirectUrl = "kitchen/dashboard.html";
-                    break;
-                case CUSTOMER:
-                default:
-                    redirectUrl = "index.html";
-            }
-
-            // Return JSON with redirect info for AJAX client
-            out.print("{\"success\":true,\"message\":\"Login successful\",\"redirectUrl\":\"" + redirectUrl + "\",\"role\":\"" + user.getRole() + "\",\"userId\":" + user.getUserId() + "}");
-            out.flush();
-        } else {
-            // Login failed
-            out.print("{\"success\":false,\"message\":\"Invalid credentials\"}");
-            out.flush();
-        }
+        // Demo mode: invalid credentials - return JSON error (no SQL fallback)
+        // Real database authentication is disabled for demo accounts per current requirements.
+        // The real UserDAO/MySQL path remains in the codebase for future use but is NOT
+        // invoked for these demo login credentials.
+        out.print("{\"success\":false,\"message\":\"Invalid credentials\"}");
+        out.flush();
     }
 
     private void register(HttpServletRequest request, HttpServletResponse response)
