@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function() {
      */
     async function loadCart() {
         try {
-            const response = await fetch('/cart');
+            const response = await fetch('/demo/cart');
             if (!response.ok) {
                 throw new Error('Failed to load cart');
             }
@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', function() {
      */
     async function updateQuantity(foodId, quantity) {
         try {
-            const response = await fetch('/cart/update', {
+            const response = await fetch('/demo/cart/update', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function() {
      */
     async function removeItem(foodId) {
         try {
-            const response = await fetch('/cart/remove', {
+            const response = await fetch('/demo/cart/remove', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         try {
-            const response = await fetch('/cart/clear', {
+            const response = await fetch('/demo/cart/clear', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

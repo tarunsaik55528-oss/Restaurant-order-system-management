@@ -175,7 +175,15 @@
     </servlet>
     <servlet-mapping>
         <servlet-name>DemoOrderService</servlet-name>
+        <url-pattern>/demo/cart/*</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>DemoOrderService</servlet-name>
         <url-pattern>/demo/cart</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>DemoOrderService</servlet-name>
+        <url-pattern>/demo/orders/*</url-pattern>
     </servlet-mapping>
     <servlet-mapping>
         <servlet-name>DemoOrderService</servlet-name>

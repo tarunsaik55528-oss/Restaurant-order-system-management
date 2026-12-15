@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
  */
 public class DemoOrderService extends HttpServlet {
 
-    private final HttpSession session;
     private final ServletContext servletContext;
 
     // In-memory order storage keyed by order ID
@@ -28,32 +27,15 @@ public class DemoOrderService extends HttpServlet {
 
     public DemoOrderService() {
         // No-arg constructor for servlet instantiation
-        this.session = null;
         this.servletContext = null;
     }
 
-    public DemoOrderService(HttpSession session, ServletContext servletContext) {
-        this.session = session;
+    public DemoOrderService(ServletContext servletContext) {
         this.servletContext = servletContext;
-        // Initialize from existing session orders if any
-        if (session != null) {
-            @SuppressWarnings("unchecked")
-            Map<String, DemoOrder> storedOrders = (Map<String, DemoOrder>) session.getAttribute("demoOrders");
-            if (storedOrders != null) {
-                this.orders.putAll(storedOrders);
-                // Rebuild nextOrderId from existing orders
-                for (DemoOrder existing : this.orders.values()) {
-                    if (existing.getOrderId() != null && existing.getOrderId().startsWith("ORD-")) {
-                        try {
-                            int idNum = Integer.parseInt(existing.getOrderId().substring(4));
-                            if (idNum >= nextOrderId) nextOrderId = idNum + 1;
-                        } catch (NumberFormatException e) {
-                            // ignore
-                        }
-                    }
-                }
-            }
-        }
+    }
+
+    private HttpSession getSession(HttpServletRequest request) {
+        return request.getSession(true);
     }
 
     // ==================================================================
@@ -61,7 +43,8 @@ public class DemoOrderService extends HttpServlet {
     // ==================================================================
 
     @SuppressWarnings("unchecked")
-    public Map<String, DemoOrder> getOrders() {
+    public Map<String, DemoOrder> getOrders(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
         if (session != null) {
             @SuppressWarnings("unchecked")
             Map<String, DemoOrder> storedOrders = (Map<String, DemoOrder>) session.getAttribute("demoOrders");
@@ -73,22 +56,25 @@ public class DemoOrderService extends HttpServlet {
     }
 
     @SuppressWarnings("unchecked")
-    public Map<String, Integer> getCart() {
+    public Map<String, Integer> getCart(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
         if (session != null) {
-            return (Map<String, Integer>) session.getAttribute("cart");
+            @SuppressWarnings("unchecked")
+            Map<String, Integer> cart = (Map<String, Integer>) session.getAttribute("cart");
+            if (cart != null) return cart;
         }
         return new HashMap<>();
     }
 
-    public void setCart(Map<String, Integer> cart) {
-        if (session != null) {
-            session.setAttribute("cart", cart);
-        }
+    public void setCart(HttpServletRequest request, Map<String, Integer> cart) {
+        HttpSession session = request.getSession(true);
+        session.setAttribute("cart", cart);
     }
 
     @SuppressWarnings("unchecked")
-    public List<DemoOrder> getAllOrders() {
+    public List<DemoOrder> getAllOrders(HttpServletRequest request) {
         List<DemoOrder> result = new ArrayList<>(orders.values());
+        HttpSession session = request.getSession(false);
         if (session != null) {
             @SuppressWarnings("unchecked")
             Map<String, DemoOrder> storedOrders = (Map<String, DemoOrder>) session.getAttribute("demoOrders");
@@ -100,11 +86,11 @@ public class DemoOrderService extends HttpServlet {
     }
 
     @SuppressWarnings("unchecked")
-    public DemoOrder getOrder(String orderId) {
+    public DemoOrder getOrder(HttpServletRequest request, String orderId) {
         DemoOrder order = orders.get(orderId);
         if (order != null) return order;
 
-        // Try session storage
+        HttpSession session = request.getSession(false);
         if (session != null) {
             @SuppressWarnings("unchecked")
             Map<String, DemoOrder> storedOrders = (Map<String, DemoOrder>) session.getAttribute("demoOrders");
@@ -116,12 +102,11 @@ public class DemoOrderService extends HttpServlet {
         return null;
     }
 
-    private double getTotalForOrder(String orderId) {
-        DemoOrder order = getOrder(orderId);
+    private double getTotalForOrder(HttpServletRequest request, String orderId) {
+        DemoOrder order = getOrder(request, orderId);
         if (order != null) {
             return order.getTotal();
         }
-        // Return 0 if order not found - cart was already cleared
         return 0;
     }
 
@@ -130,16 +115,16 @@ public class DemoOrderService extends HttpServlet {
     // ==================================================================
 
     @SuppressWarnings("unchecked")
-    public void addToCart(String itemId, int quantity) {
-        Map<String, Integer> cart = getCart();
+    public void addToCart(HttpServletRequest request, String itemId, int quantity) {
+        Map<String, Integer> cart = getCart(request);
         if (cart == null) cart = new HashMap<>();
         cart.merge(itemId, quantity, Integer::sum);
-        setCart(cart);
+        setCart(request, cart);
     }
 
     @SuppressWarnings("unchecked")
-    public void updateCartItem(String itemId, int quantity) {
-        Map<String, Integer> cart = getCart();
+    public void updateCartItem(HttpServletRequest request, String itemId, int quantity) {
+        Map<String, Integer> cart = getCart(request);
         if (cart == null) {
             if (quantity <= 0) return;
             cart = new HashMap<>();
@@ -149,22 +134,21 @@ public class DemoOrderService extends HttpServlet {
         } else {
             cart.put(itemId, quantity);
         }
-        setCart(cart);
+        setCart(request, cart);
     }
 
     @SuppressWarnings("unchecked")
-    public void removeFromCart(String itemId) {
-        Map<String, Integer> cart = getCart();
+    public void removeFromCart(HttpServletRequest request, String itemId) {
+        Map<String, Integer> cart = getCart(request);
         if (cart != null) {
             cart.remove(itemId);
-            setCart(cart);
+            setCart(request, cart);
         }
     }
 
-    public void clearCart() {
-        if (session != null) {
-            session.removeAttribute("cart");
-        }
+    public void clearCart(HttpServletRequest request) {
+        HttpSession session = request.getSession(true);
+        session.removeAttribute("cart");
     }
 
     /**
@@ -225,7 +209,7 @@ public class DemoOrderService extends HttpServlet {
             response.setCharacterEncoding("UTF-8");
             PrintWriter out = response.getWriter();
             out.print("{\"orders\": [");
-            var orderList = getAllOrders();
+            var orderList = getAllOrders(request);
             for (int i = 0; i < orderList.size(); i++) {
                 DemoOrder order = orderList.get(i);
                 out.print("{\"orderId\": \"" + order.getOrderId() + "\""
@@ -247,7 +231,7 @@ public class DemoOrderService extends HttpServlet {
             response.setCharacterEncoding("UTF-8");
             PrintWriter out = response.getWriter();
             @SuppressWarnings("unchecked")
-            Map<String, Integer> cart = (Map<String, Integer>) session.getAttribute("cart");
+            Map<String, Integer> cart = getCart(request);
             if (cart != null && !cart.isEmpty()) {
                 out.print("{\"items\": {");
                 boolean first = true;
@@ -265,7 +249,7 @@ public class DemoOrderService extends HttpServlet {
         } else if (pathInfo.startsWith("/")) {
             // GET /demo/orders/{id} - Get specific order
             String orderId = pathInfo.substring(1);
-            DemoOrder order = getOrder(orderId);
+            DemoOrder order = getOrder(request, orderId);
             if (order != null) {
                 response.setContentType("application/json");
                 response.setCharacterEncoding("UTF-8");
@@ -289,6 +273,44 @@ public class DemoOrderService extends HttpServlet {
     // Servlet doPost
     // ==================================================================
 
+    /**
+     * Read the request body and extract a JSON string field value
+     * (e.g. "foodItemId" from {"foodItemId":"1","quantity":1}).
+     * Falls back to request parameters if body is not JSON.
+     */
+    private String readJsonField(HttpServletRequest request, String field) throws IOException {
+        String contentType = request.getContentType();
+        if (contentType != null && contentType.contains("application/json")) {
+            StringBuilder body = new StringBuilder();
+            try (BufferedReader reader = request.getReader()) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    body.append(line);
+                }
+            }
+            String pattern = "\"" + field + "\"";
+            int idx = body.indexOf(pattern);
+            if (idx < 0) return null;
+            int colonIdx = body.indexOf(":", idx + pattern.length());
+            if (colonIdx < 0) return null;
+            int start = colonIdx + 1;
+            while (start < body.length() && Character.isWhitespace(body.charAt(start))) start++;
+            if (start >= body.length()) return null;
+            if (body.charAt(start) == '"') {
+                start++;
+                int end = body.indexOf("\"", start);
+                if (end < 0) return null;
+                return body.substring(start, end);
+            } else {
+                int end = start;
+                while (end < body.length() && body.charAt(end) != ',' && body.charAt(end) != '}'
+                        && !Character.isWhitespace(body.charAt(end))) end++;
+                return body.substring(start, end);
+            }
+        }
+        return request.getParameter(field);
+    }
+
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -302,8 +324,8 @@ public class DemoOrderService extends HttpServlet {
             PrintWriter out = response.getWriter();
 
             try {
-                String itemId = request.getParameter("foodItemId");
-                String quantityParam = request.getParameter("quantity");
+                String itemId = readJsonField(request, "foodItemId");
+                String quantityParam = readJsonField(request, "quantity");
 
                 if (itemId == null || itemId.trim().isEmpty()) {
                     response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -322,13 +344,14 @@ public class DemoOrderService extends HttpServlet {
                     }
                 }
 
-                addToCart(itemId, quantity);
-                int cartCount = getCart().size();
+                addToCart(request, itemId, quantity);
+                int cartCount = getCart(request).size();
 
                 out.print("{\"success\": true, \"message\": \"Item added to cart\", \"cartCount\": " + cartCount + "}");
                 out.flush();
 
             } catch (Exception e) {
+                log("DemoOrderService: add to cart failed", e);
                 response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
                 out.print("{\"success\": false, \"message\": \"Server error\"}");
                 out.flush();
@@ -341,8 +364,8 @@ public class DemoOrderService extends HttpServlet {
             PrintWriter out = response.getWriter();
 
             try {
-                String itemId = request.getParameter("foodItemId");
-                String quantityParam = request.getParameter("quantity");
+                String itemId = readJsonField(request, "foodItemId");
+                String quantityParam = readJsonField(request, "quantity");
 
                 if (itemId == null || itemId.trim().isEmpty() || quantityParam == null || quantityParam.trim().isEmpty()) {
                     response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -352,12 +375,13 @@ public class DemoOrderService extends HttpServlet {
                 }
 
                 int quantity = Integer.parseInt(quantityParam.trim());
-                updateCartItem(itemId, quantity);
+                updateCartItem(request, itemId, quantity);
 
                 out.print("{\"success\": true, \"message\": \"Cart updated\"}");
                 out.flush();
 
             } catch (Exception e) {
+                log("DemoOrderService: cart update failed", e);
                 response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
                 out.print("{\"success\": false, \"message\": \"Server error\"}");
                 out.flush();
@@ -370,7 +394,7 @@ public class DemoOrderService extends HttpServlet {
             PrintWriter out = response.getWriter();
 
             try {
-                String itemId = request.getParameter("foodItemId");
+                String itemId = readJsonField(request, "foodItemId");
 
                 if (itemId == null || itemId.trim().isEmpty()) {
                     response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -379,12 +403,13 @@ public class DemoOrderService extends HttpServlet {
                     return;
                 }
 
-                removeFromCart(itemId);
+                removeFromCart(request, itemId);
 
                 out.print("{\"success\": true, \"message\": \"Item removed from cart\"}");
                 out.flush();
 
             } catch (Exception e) {
+                log("DemoOrderService: cart remove failed", e);
                 response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
                 out.print("{\"success\": false, \"message\": \"Server error\"}");
                 out.flush();
@@ -397,11 +422,12 @@ public class DemoOrderService extends HttpServlet {
             PrintWriter out = response.getWriter();
 
             try {
-                clearCart();
+                clearCart(request);
                 out.print("{\"success\": true, \"message\": \"Cart cleared\"}");
                 out.flush();
 
             } catch (Exception e) {
+                log("DemoOrderService: cart clear failed", e);
                 response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
                 out.print("{\"success\": false, \"message\": \"Server error\"}");
                 out.flush();
@@ -414,16 +440,10 @@ public class DemoOrderService extends HttpServlet {
             PrintWriter out = response.getWriter();
 
             try {
-                // Get parameters
-                String customerName = request.getParameter("customerName");
-                String customerPhone = request.getParameter("customerPhone");
-                String deliveryAddress = request.getParameter("deliveryAddress");
-                String deliveryCity = request.getParameter("deliveryCity");
-                String deliveryPincode = request.getParameter("deliveryPincode");
-                String specialInstructions = request.getParameter("specialInstructions");
-                String paymentMethod = request.getParameter("paymentMethod");
+                String paymentMethod = readJsonField(request, "paymentMethod");
 
                 // Get current user from session
+                HttpSession session = request.getSession(false);
                 User customer = null;
                 if (session != null) {
                     customer = (User) session.getAttribute("loggedInUser");
@@ -436,7 +456,7 @@ public class DemoOrderService extends HttpServlet {
                 }
 
                 // Get current cart
-                Map<String, Integer> cart = getCart();
+                Map<String, Integer> cart = getCart(request);
                 if (cart == null || cart.isEmpty()) {
                     response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                     out.print("{\"success\": false, \"message\": \"Cart is empty\"}");
@@ -445,10 +465,10 @@ public class DemoOrderService extends HttpServlet {
                 }
 
                 // Create order
-                String orderId = createOrder(customer, paymentMethod);
+                String orderId = createOrder(request, customer, paymentMethod);
 
                 // Clear cart
-                clearCart();
+                clearCart(request);
 
                 // Return success
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -456,13 +476,14 @@ public class DemoOrderService extends HttpServlet {
 
                 out.print("{\"success\": true, \"orderId\": \"" + orderId + "\""
                         + ", \"customer\": \"" + customer.getName() + "\""
-                        + ", \"total\": " + getTotalForOrder(orderId)
+                        + ", \"total\": " + getTotalForOrder(request, orderId)
                         + ", \"status\": \"PENDING\""
                         + ", \"orderDate\": \"" + orderDate + "\""
                         + "}");
                 out.flush();
 
             } catch (Exception e) {
+                log("DemoOrderService: checkout failed", e);
                 response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
                 out.print("{\"success\": false, \"message\": \"Server error: " + e.getMessage() + "\"}");
                 out.flush();
@@ -478,8 +499,8 @@ public class DemoOrderService extends HttpServlet {
     // Order creation method
     // ==================================================================
 
-    private String createOrder(User customer, String paymentMethod) {
-        Map<String, Integer> cart = getCart();
+    private String createOrder(HttpServletRequest request, User customer, String paymentMethod) {
+        Map<String, Integer> cart = getCart(request);
         if (cart == null || cart.isEmpty()) {
             throw new IllegalStateException("Cart is empty, cannot create order");
         }
@@ -523,7 +544,7 @@ public class DemoOrderService extends HttpServlet {
         order.setPaymentMethod(paymentMethod != null ? paymentMethod : "NOT_REQUIRED");
 
         orders.put(orderId, order);
-        // Persist to session for survival across redirects
+        HttpSession session = request.getSession(false);
         if (session != null) {
             session.setAttribute("demoOrders", orders);
         }

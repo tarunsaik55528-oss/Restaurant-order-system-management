@@ -145,8 +145,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         <!-- Image -->
                         <div class="card-img-wrapper position-relative">
                             <img src="${item.image || 'images/placeholder-food.png'}"
-                                 class="card-img-top" alt="${item.name}">
-                            <%-- Availability badge --%>
+                                 class="card-img-top" alt="${item.name}"
+                                 onerror="this.onerror=null;this.src='images/hero-burger.png'">
                             ${!isAvailable ? '<div class="position-absolute top-0 start-0 m-2 bg-danger text-white rounded-pill px-2 py-1 small">Unavailable</div>' : ''}
                         </div>
 
@@ -160,7 +160,6 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="d-flex justify-content-between align-items-baseline">
                                 <span class="price">₹${item.price}</span>
                             </div>
-                            <%-- Add to Cart button --%>
                             <button class="btn btn-primary w-100 add-to-cart-btn"
                                     data-food-id="${item.id}"
                                     data-food-name="${item.name}"
