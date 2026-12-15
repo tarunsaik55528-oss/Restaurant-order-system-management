@@ -202,8 +202,31 @@ public class DemoOrderService extends HttpServlet {
             throws ServletException, IOException {
 
         String pathInfo = request.getPathInfo();
+        // Distinguish: GET /demo/orders (orders), GET /demo/cart (cart)
+        boolean isCartGet = request.getRequestURI().endsWith("/demo/cart");
 
-        if (pathInfo == null || pathInfo.equals("/")) {
+        if (isCartGet) {
+            // GET /demo/cart - Get current cart from session
+            response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
+            PrintWriter out = response.getWriter();
+            @SuppressWarnings("unchecked")
+            Map<String, Integer> cart = getCart(request);
+            if (cart != null && !cart.isEmpty()) {
+                out.print("{\"items\": {");
+                boolean first = true;
+                for (Map.Entry<String, Integer> entry : cart.entrySet()) {
+                    if (!first) out.print(",");
+                    out.print("\"" + entry.getKey() + "\": " + entry.getValue());
+                    first = false;
+                }
+                out.print("}, \"totalItems\": " + cart.size());
+            } else {
+                out.print("{\"items\": {}, \"totalItems\": 0}");
+            }
+            out.flush();
+
+        } else if (pathInfo == null || pathInfo.equals("/") || pathInfo.isEmpty()) {
             // GET /demo/orders - Get all orders for current user/session
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
@@ -223,27 +246,6 @@ public class DemoOrderService extends HttpServlet {
                 }
             }
             out.print("]}");
-            out.flush();
-
-        } else if (pathInfo.equals("/cart")) {
-            // GET /demo/cart - Get current cart from session
-            response.setContentType("application/json");
-            response.setCharacterEncoding("UTF-8");
-            PrintWriter out = response.getWriter();
-            @SuppressWarnings("unchecked")
-            Map<String, Integer> cart = getCart(request);
-            if (cart != null && !cart.isEmpty()) {
-                out.print("{\"items\": {");
-                boolean first = true;
-                for (Map.Entry<String, Integer> entry : cart.entrySet()) {
-                    if (!first) out.print(",");
-                    out.print("\"" + entry.getKey() + "\": " + entry.getValue());
-                    first = false;
-                }
-                out.print("}, \"totalItems\": " + cart.size());
-            } else {
-                out.print("{\"items\": {}, \"totalItems\": 0}");
-            }
             out.flush();
 
         } else if (pathInfo.startsWith("/")) {
@@ -277,38 +279,53 @@ public class DemoOrderService extends HttpServlet {
      * Read the request body and extract a JSON string field value
      * (e.g. "foodItemId" from {"foodItemId":"1","quantity":1}).
      * Falls back to request parameters if body is not JSON.
+     * Caches the parsed body so multiple field reads work.
      */
     private String readJsonField(HttpServletRequest request, String field) throws IOException {
-        String contentType = request.getContentType();
-        if (contentType != null && contentType.contains("application/json")) {
-            StringBuilder body = new StringBuilder();
-            try (BufferedReader reader = request.getReader()) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    body.append(line);
+        String cached = (String) request.getAttribute("demoJsonBody");
+        if (cached == null) {
+            String contentType = request.getContentType();
+            if (contentType != null && contentType.contains("application/json")) {
+                StringBuilder body = new StringBuilder();
+                try (BufferedReader reader = request.getReader()) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        body.append(line);
+                    }
                 }
-            }
-            String pattern = "\"" + field + "\"";
-            int idx = body.indexOf(pattern);
-            if (idx < 0) return null;
-            int colonIdx = body.indexOf(":", idx + pattern.length());
-            if (colonIdx < 0) return null;
-            int start = colonIdx + 1;
-            while (start < body.length() && Character.isWhitespace(body.charAt(start))) start++;
-            if (start >= body.length()) return null;
-            if (body.charAt(start) == '"') {
-                start++;
-                int end = body.indexOf("\"", start);
-                if (end < 0) return null;
-                return body.substring(start, end);
-            } else {
-                int end = start;
-                while (end < body.length() && body.charAt(end) != ',' && body.charAt(end) != '}'
-                        && !Character.isWhitespace(body.charAt(end))) end++;
-                return body.substring(start, end);
+                cached = body.toString();
+                request.setAttribute("demoJsonBody", cached);
             }
         }
+        if (cached != null) {
+            return extractJsonFieldFromString(cached, field);
+        }
         return request.getParameter(field);
+    }
+
+    /**
+     * Extract a string/number field value from a JSON string
+     */
+    private String extractJsonFieldFromString(String json, String field) {
+        String pattern = "\"" + field + "\"";
+        int idx = json.indexOf(pattern);
+        if (idx < 0) return null;
+        int colonIdx = json.indexOf(":", idx + pattern.length());
+        if (colonIdx < 0) return null;
+        int start = colonIdx + 1;
+        while (start < json.length() && Character.isWhitespace(json.charAt(start))) start++;
+        if (start >= json.length()) return null;
+        if (json.charAt(start) == '"') {
+            start++;
+            int end = json.indexOf("\"", start);
+            if (end < 0) return null;
+            return json.substring(start, end);
+        } else {
+            int end = start;
+            while (end < json.length() && json.charAt(end) != ',' && json.charAt(end) != '}'
+                    && !Character.isWhitespace(json.charAt(end))) end++;
+            return json.substring(start, end);
+        }
     }
 
     @Override
@@ -316,15 +333,20 @@ public class DemoOrderService extends HttpServlet {
             throws ServletException, IOException {
 
         String pathInfo = request.getPathInfo();
+        // With /demo/cart/* mapping, getPathInfo() returns just /add (without /demo/cart prefix)
+        String op = pathInfo != null ? pathInfo.substring(1) : null; // strip leading /
 
-        if (pathInfo != null && pathInfo.equals("/cart/add")) {
+        if (op != null && op.equals("add")) {
             // POST /demo/cart/add - Add item to cart
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
             PrintWriter out = response.getWriter();
 
             try {
-                String itemId = readJsonField(request, "foodItemId");
+                String itemId = readJsonField(request, "id");
+                if (itemId == null || itemId.trim().isEmpty()) {
+                    itemId = readJsonField(request, "foodItemId");
+                }
                 String quantityParam = readJsonField(request, "quantity");
 
                 if (itemId == null || itemId.trim().isEmpty()) {
@@ -357,14 +379,14 @@ public class DemoOrderService extends HttpServlet {
                 out.flush();
             }
 
-        } else if (pathInfo != null && pathInfo.equals("/cart/update")) {
+        } else if (op != null && op.equals("update")) {
             // POST /demo/cart/update - Update cart item quantity
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
             PrintWriter out = response.getWriter();
 
             try {
-                String itemId = readJsonField(request, "foodItemId");
+                String itemId = readJsonField(request, "id"); if (itemId == null || itemId.trim().isEmpty()) { itemId = readJsonField(request, "foodItemId"); }
                 String quantityParam = readJsonField(request, "quantity");
 
                 if (itemId == null || itemId.trim().isEmpty() || quantityParam == null || quantityParam.trim().isEmpty()) {
@@ -387,14 +409,14 @@ public class DemoOrderService extends HttpServlet {
                 out.flush();
             }
 
-        } else if (pathInfo != null && pathInfo.equals("/cart/remove")) {
+        } else if (op != null && op.equals("remove")) {
             // POST /demo/cart/remove - Remove item from cart
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
             PrintWriter out = response.getWriter();
 
             try {
-                String itemId = readJsonField(request, "foodItemId");
+                String itemId = readJsonField(request, "id"); if (itemId == null || itemId.trim().isEmpty()) { itemId = readJsonField(request, "foodItemId"); }
 
                 if (itemId == null || itemId.trim().isEmpty()) {
                     response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -415,7 +437,7 @@ public class DemoOrderService extends HttpServlet {
                 out.flush();
             }
 
-        } else if (pathInfo != null && pathInfo.equals("/cart/clear")) {
+        } else if (op != null && op.equals("clear")) {
             // POST /demo/cart/clear - Clear entire cart
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
@@ -433,7 +455,7 @@ public class DemoOrderService extends HttpServlet {
                 out.flush();
             }
 
-        } else if (pathInfo != null && pathInfo.equals("/orders/checkout")) {
+        } else if (op != null && op.equals("orders/checkout")) {
             // POST /demo/orders/checkout - Create order from cart
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
